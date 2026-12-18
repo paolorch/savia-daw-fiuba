@@ -332,6 +332,163 @@ app.patch('/devices/:id/state', function(req, res) {
     });
 });
 
+// Editar los atributos de un dispositivo existente.
+app.put('/devices/:id', function(req, res) {
+
+    const id = Number(req.params.id);
+    const datos = req.body;
+
+    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).send({
+            mensaje: 'El campo id debe ser un número entero positivo.'
+        });
+    }
+
+    const campos = validarDispositivo(datos, true);
+
+    if (Object.keys(campos).length > 0) {
+        return res.status(400).send({
+            mensaje: 'Revise los datos ingresados.',
+            campos
+        });
+    }
+
+    const ambienteId = datos.room_id ?? null;
+
+    function errorCampo(campo, mensaje) {
+        return res.status(400).send({
+            mensaje,
+            campos: { [campo]: mensaje }
+        });
+    }
+
+    function errorBase(error) {
+
+        console.error('Error al editar el dispositivo:', error.code);
+
+        const temporal = [
+            'ECONNREFUSED',
+            'ECONNRESET',
+            'ETIMEDOUT',
+            'EAI_AGAIN',
+            'ENOTFOUND',
+            'PROTOCOL_CONNECTION_LOST'
+        ].includes(error.code);
+
+        return res.status(temporal ? 503 : 500).send({
+            mensaje: 'No se pudo confirmar la edición. Consulte el dispositivo antes de reintentar.'
+        });
+    }
+
+    // Comprobar si el dispositivo fue eliminado o modificado.
+    function comprobarConflicto() {
+
+        const sql = 'SELECT id FROM Devices WHERE id = ?';
+
+        connection.query(sql, [id], function(error, filas) {
+
+            if (error) {
+                return errorBase(error);
+            }
+
+            if (!filas.length) {
+                return res.status(404).send({
+                    mensaje: 'El dispositivo solicitado no existe.'
+                });
+            }
+
+            return res.status(409).send({
+                mensaje: 'El dispositivo cambió. Actualice los datos antes de continuar.'
+            });
+        });
+    }
+
+    function guardarCambios() {
+
+        const sql = `
+            UPDATE Devices
+            SET name = ?,
+                description = ?,
+                type = ?,
+                state = ?,
+                room_id = ?,
+                version = version + 1
+            WHERE id = ? AND version = ?
+        `;
+
+        const valores = [
+            datos.name.trim(),
+            datos.description.trim(),
+            datos.type,
+            datos.state,
+            ambienteId,
+            id,
+            datos.version
+        ];
+
+        connection.query(sql, valores, function(error, resultado) {
+
+            if (error) {
+
+                if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+                    return res.status(409).send({
+                        mensaje: 'El tipo o el ambiente ya no existe.'
+                    });
+                }
+
+                return errorBase(error);
+            }
+
+            if (resultado.affectedRows === 0) {
+                return comprobarConflicto();
+            }
+
+            return res.status(200).send({
+                id,
+                name: datos.name.trim(),
+                description: datos.description.trim(),
+                type: datos.type,
+                state: datos.state,
+                room_id: ambienteId,
+                version: datos.version + 1
+            });
+        });
+    }
+
+    // Validar el estado de acuerdo con el nuevo tipo seleccionado.
+    buscarTipo(datos.type, function(error, tipo) {
+
+        if (error) {
+            return errorBase(error);
+        }
+
+        if (!tipo) {
+            return errorCampo('type', 'El tipo seleccionado no existe.');
+        }
+
+        if (!estadoValido(datos.state, tipo)) {
+            return errorCampo('state', 'El estado no corresponde a la escala del dispositivo.');
+        }
+
+        if (ambienteId === null) {
+            return guardarCambios();
+        }
+
+        buscarAmbiente(ambienteId, function(error, ambiente) {
+
+            if (error) {
+                return errorBase(error);
+            }
+
+            if (!ambiente) {
+                return errorCampo('room_id', 'El ambiente seleccionado no existe.');
+            }
+
+            guardarCambios();
+        });
+    });
+});
+
 // Consultar los tipos de dispositivos y sus rangos de funcionamiento.
 app.get('/types', function(req, res) {
 

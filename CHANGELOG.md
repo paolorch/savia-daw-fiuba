@@ -36,6 +36,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora `PATCH /devices/:id/state` para actualizar el estado de un dispositivo según la escala y el paso definidos para su tipo.
 * Se implementa el control de concurrencia optimista mediante la comprobación y el incremento de la versión en una misma sentencia SQL.
 * Se distinguen los conflictos por versión desactualizada y por repetición del estado vigente mediante mensajes específicos y el código HTTP 409.
+* Se incorpora `PUT /devices/:id` para editar el nombre, la descripción, el tipo, el estado y el ambiente sin modificar el identificador.
+* Se valida el estado según el tipo seleccionado y se comprueba la versión del registro al guardar la edición.
 
 ### Changed
 
