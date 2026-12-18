@@ -38,6 +38,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se distinguen los conflictos por versión desactualizada y por repetición del estado vigente mediante mensajes específicos y el código HTTP 409.
 * Se incorpora `PUT /devices/:id` para editar el nombre, la descripción, el tipo, el estado y el ambiente sin modificar el identificador.
 * Se valida el estado según el tipo seleccionado y se comprueba la versión del registro al guardar la edición.
+* Se incorpora `DELETE /devices/:id?version=...` para eliminar un dispositivo únicamente cuando coincide la versión registrada.
+* Se distingue entre una versión ausente o inválida (400), un dispositivo inexistente (404) y una versión desactualizada (409).
 
 ### Changed
 

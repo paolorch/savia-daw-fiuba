@@ -489,6 +489,79 @@ app.put('/devices/:id', function(req, res) {
     });
 });
 
+// Eliminar un dispositivo comprobando su versión actual.
+app.delete('/devices/:id', function(req, res) {
+
+    const id = Number(req.params.id);
+    const valor = req.query.version;
+
+    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).send({
+            mensaje: 'El campo id debe ser un entero positivo.'
+        });
+    }
+
+    if (typeof valor !== 'string' || !/^[0-9]+$/.test(valor) ||
+        !versionValida(Number(valor))) {
+
+        return res.status(400).send({
+            mensaje: 'El campo version debe ser un entero positivo.'
+        });
+    }
+
+    function fallo(error) {
+
+        console.error('Error al eliminar el dispositivo:', error.code);
+
+        const temporal = [
+            'ECONNREFUSED',
+            'ECONNRESET',
+            'ETIMEDOUT',
+            'EAI_AGAIN',
+            'ENOTFOUND',
+            'PROTOCOL_CONNECTION_LOST'
+        ].includes(error.code);
+
+        return res.status(temporal ? 503 : 500).send({
+            mensaje: 'No se pudo confirmar la eliminación. Consulte el listado.'
+        });
+    }
+
+    const sql = 'DELETE FROM Devices WHERE id = ? AND version = ?';
+
+    connection.query(sql, [id, Number(valor)], function(error, resultado) {
+
+        if (error) {
+            return fallo(error);
+        }
+
+        if (resultado.affectedRows === 1) {
+            return res.status(200).send({
+                id,
+                mensaje: 'Dispositivo eliminado.'
+            });
+        }
+
+        // Distinguir una baja previa de una modificación concurrente.
+        connection.query('SELECT id FROM Devices WHERE id = ?', [id], function(error, filas) {
+
+            if (error) {
+                return fallo(error);
+            }
+
+            if (!filas.length) {
+                return res.status(404).send({
+                    mensaje: 'El dispositivo solicitado no existe.'
+                });
+            }
+
+            return res.status(409).send({
+                mensaje: 'El dispositivo cambió. Actualice los datos antes de eliminarlo.'
+            });
+        });
+    });
+});
+
 // Consultar los tipos de dispositivos y sus rangos de funcionamiento.
 app.get('/types', function(req, res) {
 
