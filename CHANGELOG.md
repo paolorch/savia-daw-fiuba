@@ -15,12 +15,25 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora el campo `version` en la tabla `Devices`, con un valor inicial de 1, para permitir posteriormente la detección de modificaciones simultáneas.
 * Se incorporan los campos de fecha de creación y última actualización de los dispositivos.
 * Se incorporan registros iniciales para siete tipos de dispositivos, cuatro ambientes y seis dispositivos.
+* Se incorpora un archivo `Dockerfile` para la construcción de la imagen del servidor Node.js y la instalación de sus dependencias.
+* Se incorpora el archivo `.env.example` como referencia para la configuración de las credenciales de MySQL.
+* Se incorpora una comprobación de disponibilidad de MySQL mediante una consulta a la tabla `DeviceTypes`.
+* Se incorpora la configuración de un usuario de MySQL destinado a la aplicación.
 
 ### Changed
 
 * Se modifica el campo `state` de la tabla `Devices` para admitir valores decimales normalizados entre 0 y 1.
 * Se actualiza la codificación de las tablas a `utf8mb4` para admitir caracteres especiales y unidades de temperatura.
 * Se configura la eliminación de ambientes mediante `ON DELETE SET NULL`, permitiendo conservar los dispositivos asociados.
+* Se actualiza la configuración de Docker Compose para establecer el orden de inicio de los servicios en función de la disponibilidad de MySQL.
+* Se configura la ejecución de MySQL 5.7 mediante la plataforma `linux/amd64` para permitir su ejecución mediante emulación en equipos ARM64 compatibles.
+* Se modifica la distribución de los volúmenes del servidor Node.js para conservar las dependencias instaladas durante la construcción de la imagen.
+* Se limita la supervisión de archivos de `nodemon` al directorio del backend para evitar reinicios durante la compilación del frontend.
+* Se restringe el acceso a phpMyAdmin a la interfaz local del equipo.
+
+### Removed
+
+* Se elimina la propiedad obsoleta `version` del archivo `docker-compose.yml`.
 
 ## 2.2.0
 
