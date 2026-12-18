@@ -17,6 +17,14 @@ app.use(express.static('/home/node/app/static/'));
 
 //=======[ Main module code ]==================================================
 
+// Distinguir una interrupción de MySQL de un fallo interno de la consulta.
+function errorTemporal(error) {
+    return [
+        'ECONNREFUSED', 'ETIMEDOUT', 'ENOTFOUND', 'PROTOCOL_CONNECTION_LOST',
+        'ECONNRESET', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE'
+    ].includes(error.code);
+}
+
 // Consultar los dispositivos registrados en la vivienda.
 app.get('/devices', function(req, res) {
 
@@ -38,7 +46,7 @@ app.get('/devices', function(req, res) {
         if (error) {
             console.error('Error al consultar dispositivos:', error.code);
 
-            return res.status(500).send({
+            return res.status(errorTemporal(error) ? 503 : 500).send({
                 mensaje: 'No se pudieron consultar los dispositivos.'
             });
         }
@@ -69,7 +77,7 @@ app.get('/devices/:id', function(req, res) {
         if (error) {
             console.error('Error al consultar el dispositivo:', error.code);
 
-            return res.status(500).send({
+            return res.status(errorTemporal(error) ? 503 : 500).send({
                 mensaje: 'No se pudo consultar el dispositivo.'
             });
         }
@@ -111,14 +119,7 @@ app.post('/devices', function(req, res) {
 
         console.error('Error al registrar el dispositivo:', error.code);
 
-        const temporal = [
-            'ECONNREFUSED',
-            'ETIMEDOUT',
-            'ENOTFOUND',
-            'PROTOCOL_CONNECTION_LOST',
-            'ECONNRESET',
-            'EAI_AGAIN'
-        ].includes(error.code);
+        const temporal = errorTemporal(error);
 
         return res.status(temporal ? 503 : 500).send({
             mensaje: 'No se pudo confirmar el registro. Consulte el listado antes de reintentar.'
@@ -165,7 +166,7 @@ app.post('/devices', function(req, res) {
             connection.query(consulta, [id], function(error, filas) {
 
                 if (error || !filas.length) {
-                    return res.status(500).send({
+                    return res.status(errorTemporal(error) ? 503 : 500).send({
                         id,
                         mensaje: 'Se registró el dispositivo, pero no se pudo recuperar. Consulte el listado.'
                     });
@@ -246,14 +247,7 @@ app.patch('/devices/:id/state', function(req, res) {
 
         console.error('Error al cambiar el estado:', error.code);
 
-        const temporal = [
-            'ECONNREFUSED',
-            'ECONNRESET',
-            'ETIMEDOUT',
-            'EAI_AGAIN',
-            'ENOTFOUND',
-            'PROTOCOL_CONNECTION_LOST'
-        ].includes(error.code);
+        const temporal = errorTemporal(error);
 
         return res.status(temporal ? 503 : 500).send({
             mensaje: 'No se pudo confirmar el estado. Consulte el dispositivo antes de reintentar.'
@@ -366,14 +360,7 @@ app.put('/devices/:id', function(req, res) {
 
         console.error('Error al editar el dispositivo:', error.code);
 
-        const temporal = [
-            'ECONNREFUSED',
-            'ECONNRESET',
-            'ETIMEDOUT',
-            'EAI_AGAIN',
-            'ENOTFOUND',
-            'PROTOCOL_CONNECTION_LOST'
-        ].includes(error.code);
+        const temporal = errorTemporal(error);
 
         return res.status(temporal ? 503 : 500).send({
             mensaje: 'No se pudo confirmar la edición. Consulte el dispositivo antes de reintentar.'
@@ -513,14 +500,7 @@ app.delete('/devices/:id', function(req, res) {
 
         console.error('Error al eliminar el dispositivo:', error.code);
 
-        const temporal = [
-            'ECONNREFUSED',
-            'ECONNRESET',
-            'ETIMEDOUT',
-            'EAI_AGAIN',
-            'ENOTFOUND',
-            'PROTOCOL_CONNECTION_LOST'
-        ].includes(error.code);
+        const temporal = errorTemporal(error);
 
         return res.status(temporal ? 503 : 500).send({
             mensaje: 'No se pudo confirmar la eliminación. Consulte el listado.'
@@ -584,7 +564,7 @@ app.get('/types', function(req, res) {
         if (error) {
             console.error('Error al consultar tipos:', error.code);
 
-            return res.status(500).send({
+            return res.status(errorTemporal(error) ? 503 : 500).send({
                 mensaje: 'No se pudieron consultar los tipos de dispositivos.'
             });
         }
@@ -610,7 +590,7 @@ app.get('/rooms', function(req, res) {
         if (error) {
             console.error('Error al consultar ambientes:', error.code);
 
-            return res.status(500).send({
+            return res.status(errorTemporal(error) ? 503 : 500).send({
                 mensaje: 'No se pudieron consultar los ambientes.'
             });
         }

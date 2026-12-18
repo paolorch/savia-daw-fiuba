@@ -80,6 +80,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed
 
+* Se unifica el manejo de errores temporales de conexión con MySQL para devolver HTTP 503 y distinguirlos de errores internos en las consultas.
+
 * Se evita duplicar el mensaje de conexión cuando fallan una escritura y la recarga posterior. Reintentar vuelve a consultar el tablero sin reenviar la modificación.
 
 * Se muestra el mensaje de conflicto HTTP 409 en un aviso visible durante cinco segundos y se conserva debajo del listado.
