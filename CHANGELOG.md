@@ -19,6 +19,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora el archivo `.env.example` como referencia para la configuración de las credenciales de MySQL.
 * Se incorpora una comprobación de disponibilidad de MySQL mediante una consulta a la tabla `DeviceTypes`.
 * Se incorpora la configuración de un usuario de MySQL destinado a la aplicación.
+* Se incorpora un límite de diez conexiones simultáneas a la base de datos y una cola de espera para las solicitudes adicionales.
+* Se incorpora la configuración explícita de la codificación `utf8mb4` en el conector de MySQL.
 
 ### Changed
 
@@ -30,10 +32,17 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se modifica la distribución de los volúmenes del servidor Node.js para conservar las dependencias instaladas durante la construcción de la imagen.
 * Se limita la supervisión de archivos de `nodemon` al directorio del backend para evitar reinicios durante la compilación del frontend.
 * Se restringe el acceso a phpMyAdmin a la interfaz local del equipo.
+* Se reemplaza la conexión individual a MySQL por un pool de conexiones mediante `mysql.createPool()`, permitiendo administrar y reutilizar las conexiones disponibles.
+* Se modifica el conector de MySQL para obtener los parámetros de conexión mediante las variables de entorno proporcionadas por Docker Compose.
 
 ### Removed
 
 * Se elimina la propiedad obsoleta `version` del archivo `docker-compose.yml`.
+
+### Security
+
+* Se reemplaza el uso de la cuenta administrativa `root` en el backend por una cuenta independiente destinada a la aplicación.
+* Se eliminan las credenciales de acceso a MySQL escritas directamente en el código del conector.
 
 ## 2.2.0
 

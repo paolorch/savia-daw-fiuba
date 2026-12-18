@@ -1,24 +1,24 @@
 //=======[ Settings, Imports & Data ]==========================================
 
-var mysql = require('mysql');
+const mysql = require('mysql');
 
-var connection = mysql.createConnection({
-    host     : 'mysql-server',
-    port     : '3306',
-    user     : 'root',
-    password : 'userpass',
-    database : 'smart_home'
+// Las credenciales se obtienen de la configuración del servicio en Docker Compose.
+const connection = mysql.createPool({
+    host               : process.env.MYSQL_HOST,
+    port               : Number(process.env.MYSQL_PORT),
+    user               : process.env.MYSQL_USER,
+    password           : process.env.MYSQL_PASSWORD,
+    database           : process.env.MYSQL_DATABASE,
+    charset            : 'UTF8MB4_UNICODE_CI',
+
+    // Administrar las conexiones disponibles entre solicitudes simultáneas.
+    connectionLimit    : 10,
+    waitForConnections : true,
+    queueLimit         : 0,
+    connectTimeout     : 10000
 });
 
 //=======[ Main module code ]==================================================
-
-connection.connect(function(err) {
-    if (err) {
-        console.error('Error while connect to DB: ' + err.stack);
-        return;
-    }
-    console.log('Connected to DB under thread ID: ' + connection.threadId);
-});
 
 module.exports = connection;
 
