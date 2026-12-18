@@ -44,6 +44,43 @@ app.get('/devices', function(req, res) {
     });
 });
 
+// Consultar un dispositivo por su identificador.
+app.get('/devices/:id', function(req, res) {
+
+    const id = Number(req.params.id);
+
+    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+        return res.status(400).send({
+            mensaje: 'El campo id debe ser un número entero positivo.'
+        });
+    }
+
+    const sql = `
+        SELECT id, name, description, state, type, room_id, version
+        FROM Devices
+        WHERE id = ?
+    `;
+
+    connection.query(sql, [id], function(error, respuesta) {
+
+        if (error) {
+            console.error('Error al consultar el dispositivo:', error.code);
+
+            return res.status(500).send({
+                mensaje: 'No se pudo consultar el dispositivo.'
+            });
+        }
+
+        if (respuesta.length === 0) {
+            return res.status(404).send({
+                mensaje: 'El dispositivo solicitado no existe.'
+            });
+        }
+
+        return res.status(200).send(respuesta[0]);
+    });
+});
+
 // Consultar los tipos de dispositivos y sus rangos de funcionamiento.
 app.get('/types', function(req, res) {
 

@@ -26,6 +26,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora el endpoint `GET /health` para verificar la disponibilidad del servidor y su comunicación con MySQL.
 * Se incorpora la consulta automática de dispositivos al iniciar la aplicación.
 * Se incorporan constantes para identificar los tipos de dispositivos correspondientes a luces y persianas.
+* Se restablece la consulta individual mediante `GET /devices/:id`. Se devuelve un objeto con el dispositivo solicitado, el código 400 si el identificador es inválido o el código 404 si el dispositivo no existe.
 
 ### Changed
 
@@ -59,13 +60,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 * Se elimina la propiedad obsoleta `version` del archivo `docker-compose.yml`.
 * Se retiran las rutas de demostración `/algo` y `/cambiarEstado` de la aplicación base.
-* Se retira temporalmente la consulta individual de dispositivos para incorporar posteriormente su validación y parametrización.
 * Se elimina el botón Consultar y su controlador de eventos, debido a la implementación de la carga automática de dispositivos.
 
 ### Security
 
 * Se reemplaza el uso de la cuenta administrativa `root` en el backend por una cuenta independiente destinada a la aplicación.
 * Se eliminan las credenciales de acceso a MySQL escritas directamente en el código del conector.
+* Se valida el identificador del dispositivo y se proporciona su valor por separado mediante el marcador `?` del controlador MySQL.
 
 ## 2.2.0
 
