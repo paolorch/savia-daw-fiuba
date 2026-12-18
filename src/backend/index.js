@@ -665,9 +665,54 @@ app.get('/health', function(req, res) {
     });
 });
 
+// El compilador y Express arrancan por separado. Esperar los módulos del
+// tablero y una consulta real a MySQL antes de anunciar la disponibilidad.
+async function anunciarInicio() {
+    const archivos = ['/', '/js/main.js', '/js/tarjeta.js', '/js/device.js', '/js/frameWork.js'];
+
+    try {
+        for (const ruta of archivos) {
+            const archivo = await fetch('http://127.0.0.1:' + PORT + ruta, {
+                method: 'HEAD',
+                signal: AbortSignal.timeout(3000)
+            });
+            if (!archivo.ok || Number(archivo.headers.get('content-length')) <= 0) {
+                throw new Error('Falta el archivo ' + ruta);
+            }
+        }
+
+        const salud = await fetch('http://127.0.0.1:' + PORT + '/health', {
+            signal: AbortSignal.timeout(5000)
+        });
+        if (!salud.ok || (await salud.json()).estado !== 'ok') {
+            throw new Error('MySQL aún no está disponible');
+        }
+    } catch (error) {
+        console.log('Esperando a Savia. ' + error.message);
+        setTimeout(anunciarInicio, 5000);
+        return;
+    }
+
+    console.log([
+        '==========================================================',
+        '  SAVIA  |  Casa del Valle',
+        '  FIUBA  |  CEIOT  |  Desarrollo de Aplicaciones Web',
+        '  Trabajo final  ·  12.ª cohorte  ·  2026',
+        '----------------------------------------------------------',
+        '  Docente   Matías Ramos',
+        '  Alumno    André Paolo Rojas Chacón',
+        '----------------------------------------------------------',
+        '  Savia está lista. Abre http://localhost:8000',
+        '  Estado del servicio    http://localhost:8000/health',
+        '  phpMyAdmin             http://localhost:8001',
+        '',
+        '  Mantén esta terminal abierta mientras usas Savia.',
+        '  Para detener los servicios, presiona Ctrl+C.',
+        '=========================================================='
+    ].join('\n'));
+}
+
 // Iniciar el servidor HTTP.
-app.listen(PORT, function() {
-    console.log('Servidor Savia activo en el puerto ' + PORT);
-});
+app.listen(PORT, anunciarInicio);
 
 //=======[ End of file ]=======================================================

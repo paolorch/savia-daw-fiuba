@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+* Se muestra un aviso de inicio con los datos del trabajo final, los enlaces locales y las instrucciones de cierre una vez disponibles los archivos del tablero y la consulta de salud.
 * Se muestra la fecha y hora local de cada movimiento y se registran los cambios de favoritos sin alterar la versión del dispositivo.
 * Se incorpora el historial de actividad de la vivienda con consulta paginada y vista adaptable a celulares.
 * Se registran altas, ediciones, estados y eliminaciones en MySQL dentro de la misma transacción del dispositivo.
