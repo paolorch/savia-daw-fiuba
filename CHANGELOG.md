@@ -84,6 +84,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed
 
+* Se comprueba el tipo de las excepciones en el frontend y se conservan los mensajes por campo y los códigos HTTP en modo estricto.
+
 * Se conserva el estado seleccionado por tipo durante la edición de un dispositivo.
 * Se permite recuperar el último borrador de alta o edición tras una interrupción, sin repetir automáticamente la escritura.
 * Se devuelven mensajes JSON ante cuerpos JSON mal formados o demasiado grandes.

@@ -64,6 +64,20 @@ try {
 catch {
     favoritos.clear();
 }
+
+// Conservar el estado HTTP y los mensajes por campo al capturar un fallo.
+class ErrorSolicitud extends Error {
+    constructor(mensaje: string, public status = 0, public campos?: Record<string, string>) {
+        super(mensaje);
+    }
+}
+
+function obtenerError(causa: unknown): ErrorSolicitud {
+    if (causa instanceof ErrorSolicitud) return causa;
+    if (causa instanceof Error) return new ErrorSolicitud(causa.message);
+    return new ErrorSolicitud("No se pudo completar la solicitud.");
+}
+
 // Adaptar la respuesta de FrameWork para esperar las consultas y manejar fallos.
 function solicitar(metodo: string, ruta: string, datos?: object): Promise<any> {
     return new Promise((resolve, reject) => {
@@ -82,7 +96,8 @@ function solicitar(metodo: string, ruta: string, datos?: object): Promise<any> {
                 if (status === 200 || status === 201)
                     resolve(respuesta);
                 else
-                    reject({ status, campos: respuesta.campos, message: respuesta.mensaje || "No se pudo completar la solicitud." });
+                    reject(new ErrorSolicitud(respuesta.mensaje || "No se pudo completar la solicitud.",
+                        status, respuesta.campos));
             }
         }, datos);
     });
@@ -121,7 +136,8 @@ async function cargar() {
         campo("add").disabled = false;
         elemento("note").textContent = "";
     }
-    catch (error) {
+    catch (causa) {
+        const error = obtenerError(causa);
         elemento("retry").hidden = false;
         elemento("note").textContent = error.message;
     }
@@ -156,7 +172,8 @@ async function guardar(metodo: string, ruta: string, datos?: object) {
 
         confirmarCambio(metodo, resultado);
     }
-    catch (error) {
+    catch (causa) {
+        const error = obtenerError(causa);
         document.querySelectorAll("#toast-container .toast").forEach(nodo => nodo.setAttribute("hidden", ""));
         if (modal.open && error.status === 400 && error.campos) {
             mostrarErrores(error.campos);
@@ -214,7 +231,8 @@ async function cambiarFavorito(id: number) {
         } catch {
             elemento("note").textContent = "Favoritos disponibles solo en esta pestaña.";
         }
-    } catch (error) {
+    } catch (causa) {
+        const error = obtenerError(causa);
         elemento("note").textContent = error.message;
     } finally {
         cambiosFavoritos.delete(id);
@@ -477,7 +495,7 @@ async function consultarActividad() {
         aviso.textContent = limite ? "" : "Todavía no hay movimientos. Los cambios aparecerán aquí.";
         anteriores.textContent = "Ver anteriores";
         anteriores.hidden = !pagina.hayMas;
-    } catch (error) {
+    } catch {
         if (turno !== consultaActual) return;
         aviso.textContent = "No se pudo cargar la actividad.";
         anteriores.textContent = "Reintentar";
