@@ -62,6 +62,9 @@ function solicitar(metodo: string, ruta: string, datos?: object): Promise<any> {
     return new Promise((resolve, reject) => {
         fw.ejecutarRequest(metodo, ruta, {
             handlerResponse(status, result) {
+                if (status === 0) {
+                    return reject(new Error("No se pudo conectar con Savia. Comprueba la conexión."));
+                }
                 let respuesta;
                 try {
                     respuesta = JSON.parse(result);
@@ -162,7 +165,11 @@ async function guardar(metodo: string, ruta: string, datos?: object) {
                 M.toast({ html: aviso, classes: "conflicto", displayLength: 5000, inDuration: 220, outDuration: 160 });
             }
             await cargar();
-            elemento("note").textContent = error.message + " " + elemento("note").textContent;
+            // Si también falla la consulta, cargar ya muestra el error y Reintentar.
+            if (disponible) {
+                elemento("note").textContent = error.status ? error.message :
+                    "No se pudo confirmar el cambio. Revisa el estado actualizado.";
+            }
         }
         else
             elemento(modal.open ? "error" : "note").textContent = error.message;

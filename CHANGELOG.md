@@ -80,6 +80,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed
 
+* Se evita duplicar el mensaje de conexión cuando fallan una escritura y la recarga posterior. Reintentar vuelve a consultar el tablero sin reenviar la modificación.
+
 * Se muestra el mensaje de conflicto HTTP 409 en un aviso visible durante cinco segundos y se conserva debajo del listado.
 
 * Se muestra cada cambio confirmado con el nombre del dispositivo y su estado. Los avisos se apilan en escritorio y en pantallas de hasta 992 px solo se muestra el último con una nueva animación.
