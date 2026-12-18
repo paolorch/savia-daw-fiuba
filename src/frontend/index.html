@@ -32,12 +32,18 @@
                 </h2>
                 <div id="rooms">
                 </div>
-                <input class="browser-default" id="search" type="search" placeholder="Buscar" aria-label="Buscar dispositivo">
                 <button disabled id="add" aria-label="Agregar dispositivo">＋
                     <span> Agregar dispositivo
                     </span>
                 </button>
             </div>
+            <div id="filters" hidden>
+                <input class="browser-default" id="search" type="search" placeholder="Buscar por nombre o descripción" aria-label="Buscar por nombre o descripción">
+                <select class="browser-default" id="filterType" aria-label="Filtrar por tipo"></select>
+                <button id="clear" hidden>Limpiar filtros</button>
+                <span id="count" role="status"></span>
+            </div>
+            <div id="loading" class="progress" aria-hidden="true"><div class="indeterminate"></div></div>
             <div id="cards">
             </div>
             <p id="note" role="status">

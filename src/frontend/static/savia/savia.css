@@ -252,3 +252,21 @@ dialog #remove { margin-right: auto; }
     dialog .actions { display: grid; grid-template-columns: 1fr 1fr; }
     dialog #remove { grid-row: 2; grid-column: 1 / -1; margin: auto; }
 }
+
+/* Búsqueda y filtros combinables */
+#filters {display:flex; align-items:center; gap:10px; margin:0 0 12px; flex-wrap:wrap}
+#filters #search, #filterType {
+    background-color:white; border:1px solid #d5e0d9; border-radius:12px;
+    height:44px; font-size:16px; min-width:0;
+}
+#filters #search {width: min(330px, 100%); padding-right:10px}
+#filterType {width:210px; padding:0 10px}
+#count {margin-left:auto; color:#496459; font-size:14px}
+#clear,#retry {background:#dae7db; min-height:44px}
+#loading {background:#dce6df}
+#loading .indeterminate {background:#25654f}
+@media(max-width:700px){
+    #filters #search {width:100%; font-size: 14px}
+    #filterType {width: min(100%, 195px)}
+    #clear {order:3; width:100%}
+}

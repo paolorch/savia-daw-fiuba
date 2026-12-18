@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+* Se incorpora el filtro por tipo, el contador de resultados y la opción de limpiar los filtros.
+* Se muestra el progreso de carga y se distinguen una vivienda sin dispositivos, una búsqueda sin coincidencias y un fallo de conexión.
+
 * Se muestran los errores de validación junto al campo correspondiente al registrar o editar dispositivos y se enfoca el primer campo inválido.
 
 * Se incorpora el tablero adaptable de Savia con filtros por ambiente, búsqueda y favoritos locales.
@@ -49,6 +52,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se distingue entre una versión ausente o inválida (400), un dispositivo inexistente (404) y una versión desactualizada (409).
 
 ### Changed
+
+* Se amplía la búsqueda a la descripción y se admiten consultas sin tildes. Se evita operar sobre tarjetas desactualizadas tras un fallo de recarga.
 
 * Se organiza el tablero con la grilla de Materialize de una, dos, tres y cuatro columnas según el ancho de pantalla.
 

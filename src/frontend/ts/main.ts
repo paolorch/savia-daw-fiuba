@@ -76,7 +76,15 @@ function solicitar(metodo: string, ruta: string, datos?: object): Promise<any> {
         }, datos);
     });
 }
+let disponible = false;
+
 async function cargar() {
+    disponible = false;
+    campo("add").disabled = true;
+    elemento("loading").hidden = false;
+    elemento("filters").hidden = true;
+    elemento("cards").textContent = "";
+    elemento("rooms").textContent = "";
     elemento("retry").hidden = true;
     elemento("note").textContent = "Consultando la vivienda.";
     try {
@@ -89,6 +97,15 @@ async function cargar() {
         sala.add(new Option("Sin ambiente", ""));
         ambientes.forEach(r => sala.add(new Option(r.name, String(r.id))));
         tipos.forEach(t => tipo.add(new Option(t.name, String(t.id))));
+        const filtro = elemento("filterType") as HTMLSelectElement;
+        const anterior = filtro.value;
+        filtro.options.length = 0;
+        filtro.add(new Option("Todos los tipos", ""));
+        tipos.forEach(t => filtro.add(new Option(t.name, String(t.id))));
+        if (tipos.some(t => String(t.id) === anterior)) filtro.value = anterior;
+        if (!ambientes.some(r => r.id === ambiente)) ambiente = null;
+        disponible = true;
+        elemento("filters").hidden = false;
         dibujar();
         campo("add").disabled = false;
         elemento("note").textContent = "";
@@ -96,6 +113,9 @@ async function cargar() {
     catch (error) {
         elemento("retry").hidden = false;
         elemento("note").textContent = error.message;
+    }
+    finally {
+        elemento("loading").hidden = true;
     }
 }
 // Cada escritura usa la versión que recibió el navegador.
@@ -147,7 +167,15 @@ async function guardar(metodo: string, ruta: string, datos?: object) {
         dibujar(confirmado);
     }
 }
+function normalizar(texto: string): string {
+    return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+}
+
 function dibujar(confirmado?: number) {
+    if (!disponible) return;
+    const busqueda = normalizar(campo("search").value);
+    const tipoElegido = campo("filterType").value;
+    elemento("clear").hidden = !busqueda && !tipoElegido && ambiente === null && !soloFavoritos;
     elemento("summary").textContent = equipos.length + " dispositivos \u00B7 " + ambientes.length + " ambientes";
     elemento("fav").classList.toggle("active", soloFavoritos);
     elemento("rooms").textContent = "";
@@ -163,7 +191,8 @@ function dibujar(confirmado?: number) {
         const sala = ambientes.find(r => r.id === d.room_id)?.name || "Sin ambiente";
         if (ambiente !== null && d.room_id !== ambiente || soloFavoritos && !favoritos.has(d.id!))
             continue;
-        if (!(d.name + " " + sala).toLowerCase().includes(campo("search").value.toLowerCase()))
+        if (tipoElegido !== "" && d.type !== Number(tipoElegido)) continue;
+        if (!normalizar(d.name + " " + d.description + " " + sala).includes(busqueda))
             continue;
         const tipo = tipos.find(t => t.id === d.type);
         if (!tipo)
@@ -214,8 +243,11 @@ function dibujar(confirmado?: number) {
                 guardar("PATCH", "/devices/" + d.id + "/state", { state: copia.state, version: d.version });
         };
     }
-    if (!panel.children.length)
-        crear(panel, "p", "No hay dispositivos en esta vista.");
+    elemento("count").textContent = panel.children.length + " de " + equipos.length;
+    if (!equipos.length)
+        crear(panel, "p", "No hay dispositivos cargados. Pulsa + para agregar el primero.");
+    else if (!panel.children.length)
+        crear(panel, "p", "No hay coincidencias. Prueba con otros filtros.");
 }
 // Asociar los nombres de la API con los controles del formulario.
 function mostrarErrores(errores: Record<string, string>): void {
@@ -259,6 +291,7 @@ function abrir(d: Device) {
 function restablecer() {
     soloFavoritos = false;
     ambiente = null;
+    campo("filterType").value = "";
     campo("search").value = "";
 }
 campo("type").onchange = () => {
@@ -294,5 +327,7 @@ document.querySelector("form")!.onsubmit = e => {
 elemento("home").onclick = () => { restablecer(); dibujar(); };
 elemento("fav").onclick = () => { restablecer(); soloFavoritos = true; dibujar(); };
 campo("search").oninput = () => dibujar();
+campo("filterType").onchange = () => dibujar();
+elemento("clear").onclick = () => { restablecer(); dibujar(); };
 elemento("retry").onclick = cargar;
 cargar();
