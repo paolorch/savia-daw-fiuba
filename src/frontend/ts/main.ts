@@ -1,184 +1,269 @@
-
-const TIPO_LUZ: number = 0;
-const TIPO_PERSIANA: number = 1;
-
-class Main implements EventListenerObject,ResponseListener{
-    public persona: Persona;
-    public fw: FrameWork;
-    constructor() {
-
-        this.persona = new Persona("Matias", "Ramos", 321321);
-        this.fw = new FrameWork();
-        this.buscarDevices();
-    }
-
-
-
-
-    handleEvent(object: Event): void {
-
-       
-        let elementoClick: HTMLInputElement = <HTMLInputElement>object.target;
-      
-        if (elementoClick.id.startsWith("cb_")) {
-            console.log(elementoClick.type);
-            console.log("Se hizo click sobre un switch");
-            //let disp: Device = new Device();
-            console.log(elementoClick.id.substring(3));
-
-            console.log("Consulta id" ,elementoClick.getAttribute("miAttr"));
-            console.log(elementoClick.checked);
-
-            let disp: Device = new Device();
-            disp.id = parseInt(elementoClick.id.substring(3));
-            disp.state = elementoClick.checked;
-
-            this.cambiarEstado(disp);
-        }else{
-        
-            this.buscarDevices();
-        }
-
-
-      /*
-            
-        let iNombre: HTMLInputElement = document.getElementById("iNombre"); 
-        this.persona.modificarNombre(iNombre.value);
-
-        let parrafo: HTMLElement = document.getElementById("parrafo"); 
-        console.log(parrafo.innerHTML)
-        alert("se hizo click " + this.persona.getNombre()); 
-        parrafo.innerHTML = "se hizo click " + this.persona.getNombre();
-        
-        
-         
-        
-        div.hidden = true;
-    
-        
-*/
-     
-    }
-
-        handlerResponse(status: number, resultado: string): void {
-
-        const lista: HTMLElement | null = document.getElementById('dFormulario');
-
-        if (!lista) {
-            return;
-        }
-
-        if (status !== 200) {
-
-            let mensaje: string = 'No se pudieron consultar los dispositivos.';
-
-            try {
-                const error: { mensaje?: string } = JSON.parse(resultado);
-
-                if (typeof error.mensaje === 'string') {
-                    mensaje = error.mensaje;
-                }
-
-            } catch {
-                // Una falla de red puede dejar la respuesta vacía.
-            }
-
-            lista.textContent = mensaje;
-            return;
-        }
-
-        const dispositivos: Device[] = JSON.parse(resultado);
-
-        lista.textContent = '';
-
-        if (dispositivos.length === 0) {
-            lista.textContent = 'No hay dispositivos registrados.';
-            return;
-        }
-
-        for (const dispositivo of dispositivos) {
-
-            const item: HTMLLIElement = document.createElement('li');
-            item.className = 'collection-item avatar';
-
-            const icono: HTMLElement = document.createElement('i');
-            icono.className = 'material-icons circle teal';
-
-            icono.textContent = dispositivo.type === TIPO_LUZ ? 'lightbulb_outline' :
-                dispositivo.type === TIPO_PERSIANA ? 'view_day' : 'devices';
-
-            const nombre: HTMLSpanElement = document.createElement('span');
-            nombre.className = 'titulo';
-            nombre.textContent = dispositivo.name;
-
-            const descripcion: HTMLParagraphElement = document.createElement('p');
-            descripcion.textContent = dispositivo.description;
-
-            const estado: HTMLSpanElement = document.createElement('span');
-            estado.textContent = 'Estado: ' + dispositivo.state;
-
-            item.append(icono, nombre, descripcion, estado);
-            lista.appendChild(item);
-        }
-    }
-    
-    
-    private cambiarEstado(disp:Device): void{
-        //this.fw.ejecutarRequest("POST", "http://localhost:8000/cambiarEstado",this,disp)
-         let consulta: XMLHttpRequest = new XMLHttpRequest();
-        
-        consulta.onreadystatechange = () => {
-            if (consulta.readyState == 4) {
-                if (consulta.status == 200) {
-                    M.toast({ html: 'Actualizo correctamente' , classes: 'rounded correcto'})
-                } else {
-                    M.toast({ html: '<span class="titulo">Error al cambiar el estado<span>', classes: 'titulo' })
-                }
-            }
-        };
-        consulta.open('POST', '/cambiarEstado', true);
-        consulta.setRequestHeader("Content-Type", "application/json");
-        
-        consulta.send(JSON.stringify(disp));
-
-    }
-
-
-    private buscarDevices(): void {
-    this.fw.ejecutarRequest('GET', '/devices', this);
-    }
-}
-
-
+import { FrameWork } from "./frameWork.js";
+import { Device, Ambiente, Tipo } from "./device.js";
+import { crear, Tarjeta } from "./tarjeta.js";
 declare const M: {
-    toast(options: { html: string, classes: string }): void;
-    Modal: {
-        init(element: HTMLElement, options?: object): void;
-    };
+    toast(opciones: {
+        html: HTMLElement;
+        displayLength: number;
+        inDuration: number;
+        outDuration: number;
+    }): void;
 };
 
-
-window.addEventListener("load", () => {
-    let miClase: Main = new Main();
-
-    let btnGuardar: HTMLButtonElement = <HTMLButtonElement>document.getElementById('btnGuardar');
-
-    btnGuardar.addEventListener("click", miClase);
-  
-    let personasJson = [{"nombre": 'matias', 'edad': 38 },{'edad':23,'nombre':'Ramos'}];
-    
-
-    let personaStr = JSON.stringify(personasJson);
-
-
-    let modal: HTMLElement | null = document.getElementById('modal1');
-
-    if (modal !== null) {
-        M.Modal.init(modal);
+// Mostrar el valor que confirma la API en la escala del dispositivo.
+function mensajeEstado(equipo: Device): string {
+    const tipo = tipos.find(t => t.id === equipo.type);
+    if (!tipo) return equipo.name + " · Estado actualizado";
+    if (tipo.control === "switch") {
+        const luz = tipo.icon === "light";
+        const estado = equipo.state === 1
+            ? (luz ? "Encendida" : "Encendido")
+            : (luz ? "Apagada" : "Apagado");
+        return equipo.name + " · " + estado;
     }
+    const amplitud = tipo.max_value - tipo.min_value;
+    const pasos = Math.round(equipo.state * amplitud / tipo.step_value);
+    const valor = tipo.min_value + pasos * tipo.step_value;
+    return equipo.name + " · " + valor + (tipo.unit ? " " + tipo.unit : " de " + tipo.max_value);
+}
 
-    
-});
+function confirmarCambio(metodo: string, equipo: Device): void {
+    const texto = document.createElement("span");
+    texto.setAttribute("role", "status");
+    if (metodo === "PATCH") texto.textContent = mensajeEstado(equipo);
+    else if (metodo === "DELETE") texto.textContent = "Dispositivo eliminado";
+    else texto.textContent = equipo.name + (metodo === "POST" ? " · Registrado" : " · Actualizado");
 
+    // Cada respuesta inicia una animación y un tiempo de lectura independientes.
+    M.toast({ html: texto, displayLength: 3000, inDuration: 220, outDuration: 160 });
+}
 
- 
+const elemento = (id: string) => document.getElementById(id)!;
+const campo = (id: string) => elemento(id) as HTMLInputElement;
+const modal = document.querySelector("dialog") as HTMLDialogElement;
+const fw = new FrameWork();
+let equipos: Device[] = [];
+let tipos: Tipo[] = [];
+let ambientes: Ambiente[] = [];
+let ambiente: number | null = null;
+let soloFavoritos = false;
+let favoritos = new Set<number>();
+let borrador: Device;
+let ocupado = false;
+try {
+    favoritos = new Set<number>(JSON.parse(localStorage.getItem("savia.favoritos") || "[]"));
+}
+catch {
+    favoritos.clear();
+}
+// Adaptar la respuesta de FrameWork para esperar las consultas y manejar fallos.
+function solicitar(metodo: string, ruta: string, datos?: object): Promise<any> {
+    return new Promise((resolve, reject) => {
+        fw.ejecutarRequest(metodo, ruta, {
+            handlerResponse(status, result) {
+                let respuesta;
+                try {
+                    respuesta = JSON.parse(result);
+                }
+                catch {
+                    return reject(new Error("No se recibi\u00F3 una respuesta v\u00E1lida. Comprueba la conexi\u00F3n."));
+                }
+                if (status === 200 || status === 201)
+                    resolve(respuesta);
+                else
+                    reject({ status, message: respuesta.mensaje || "No se pudo completar la solicitud." });
+            }
+        }, datos);
+    });
+}
+async function cargar() {
+    elemento("retry").hidden = true;
+    elemento("note").textContent = "Consultando la vivienda.";
+    try {
+        tipos = await solicitar("GET", "/types");
+        ambientes = await solicitar("GET", "/rooms");
+        equipos = await solicitar("GET", "/devices");
+        const sala = elemento("room") as HTMLSelectElement;
+        const tipo = elemento("type") as HTMLSelectElement;
+        sala.options.length = tipo.options.length = 0;
+        sala.add(new Option("Sin ambiente", ""));
+        ambientes.forEach(r => sala.add(new Option(r.name, String(r.id))));
+        tipos.forEach(t => tipo.add(new Option(t.name, String(t.id))));
+        dibujar();
+        campo("add").disabled = false;
+        elemento("note").textContent = "";
+    }
+    catch (error) {
+        elemento("retry").hidden = false;
+        elemento("note").textContent = error.message;
+    }
+}
+// Cada escritura usa la versión que recibió el navegador.
+async function guardar(metodo: string, ruta: string, datos?: object) {
+    if (ocupado)
+        return;
+    let confirmado: number | undefined;
+    ocupado = true;
+    elemento("cards").setAttribute("aria-busy", "true");
+    document.querySelectorAll<HTMLInputElement>("#cards input").forEach(control => control.disabled = true);
+    campo("save").disabled = campo("remove").disabled = campo("cancel").disabled = true;
+    elemento("error").textContent = elemento("note").textContent = "";
+    try {
+        const resultado = await solicitar(metodo, ruta, datos);
+        if (metodo === "POST")
+            equipos.push(resultado);
+        else if (metodo === "DELETE")
+            equipos = equipos.filter(d => d.id !== resultado.id);
+        else
+            equipos = equipos.map(d => d.id === resultado.id ? resultado : d);
+        if (modal.open)
+            modal.close();
+        if (metodo === "POST" || metodo === "PUT")
+            restablecer();
+        if (metodo === "PATCH")
+            confirmado = resultado.id;
+
+        confirmarCambio(metodo, resultado);
+    }
+    catch (error) {
+        document.querySelectorAll("#toast-container .toast").forEach(nodo => nodo.setAttribute("hidden", ""));
+        if (error.status === 409 || error.status === 404 || !error.status) {
+            if (modal.open)
+                modal.close();
+            await cargar();
+            elemento("note").textContent = error.message + " " + elemento("note").textContent;
+        }
+        else
+            elemento(modal.open ? "error" : "note").textContent = error.message;
+    }
+    finally {
+        ocupado = false;
+        elemento("cards").setAttribute("aria-busy", "false");
+        campo("save").disabled = campo("remove").disabled = campo("cancel").disabled = false;
+        dibujar(confirmado);
+    }
+}
+function dibujar(confirmado?: number) {
+    elemento("summary").textContent = equipos.length + " dispositivos \u00B7 " + ambientes.length + " ambientes";
+    elemento("fav").classList.toggle("active", soloFavoritos);
+    elemento("rooms").textContent = "";
+    for (const r of [{ id: null, name: "Todos" }, ...ambientes]) {
+        const boton = crear(elemento("rooms"), "button", r.name);
+        boton.classList.toggle("active", ambiente === r.id);
+        boton.onclick = () => { ambiente = r.id; dibujar(); };
+    }
+    const panel = elemento("cards");
+    panel.textContent = "";
+    for (const d of equipos) {
+        const sala = ambientes.find(r => r.id === d.room_id)?.name || "Sin ambiente";
+        if (ambiente !== null && d.room_id !== ambiente || soloFavoritos && !favoritos.has(d.id!))
+            continue;
+        if (!(d.name + " " + sala).toLowerCase().includes(campo("search").value.toLowerCase()))
+            continue;
+        const tipo = tipos.find(t => t.id === d.type);
+        if (!tipo)
+            continue;
+        const tarjeta = crear(panel, "article");
+        if (confirmado === d.id) {
+            tarjeta.classList.add("confirmada");
+        }
+        const fila = crear(tarjeta, "div");
+        fila.className = "top";
+        const icono = crear(fila, "img");
+        icono.src = "static/savia/img/iconos/" + tipo.icon + ".svg";
+        icono.alt = "";
+        const info = crear(fila, "div");
+        crear(info, "h3", d.name);
+        crear(info, "span", sala);
+        const favorito = crear(fila, "button", favoritos.has(d.id!) ? "\u2665" : "\u2661");
+        favorito.setAttribute("aria-label", "Favorito " + d.name);
+        favorito.setAttribute("aria-pressed", String(favoritos.has(d.id!)));
+        favorito.onclick = () => {
+            if (favoritos.has(d.id!))
+                favoritos.delete(d.id!);
+            else
+                favoritos.add(d.id!);
+            try {
+                localStorage.setItem("savia.favoritos", JSON.stringify(Array.from(favoritos)));
+            }
+            catch {
+                elemento("note").textContent = "Favoritos disponibles solo en esta pesta\u00F1a.";
+            }
+            dibujar();
+        };
+        const editar = crear(fila, "button");
+        crear(editar, "img").src = "static/savia/img/iconos/edit.svg";
+        editar.setAttribute("aria-label", "Editar " + d.name);
+        editar.onclick = () => abrir({ ...d });
+        const copia = { ...d };
+        const control = Tarjeta.para(copia, tipo).mostrar(tarjeta);
+        control.disabled = ocupado;
+        control.onchange = () => {
+            if (ocupado) {
+                dibujar();
+                return;
+            }
+            if (copia.state !== d.state)
+                guardar("PATCH", "/devices/" + d.id + "/state", { state: copia.state, version: d.version });
+        };
+    }
+    if (!panel.children.length)
+        crear(panel, "p", "No hay dispositivos en esta vista.");
+}
+function ajustar() {
+    const destino = elemento("setting");
+    destino.textContent = "";
+    Tarjeta.para(borrador, tipos.find(t => t.id === borrador.type)!).mostrar(destino);
+}
+function abrir(d: Device) {
+    if (ocupado)
+        return;
+    borrador = d;
+    elemento("title").textContent = d.id ? "Editar dispositivo" : "Agregar dispositivo";
+    elemento("remove").hidden = !d.id;
+    elemento("error").textContent = "";
+    campo("name").value = d.name;
+    campo("desc").value = d.description;
+    campo("room").value = String(d.room_id ?? "");
+    campo("type").value = String(d.type);
+    ajustar();
+    modal.showModal();
+}
+function restablecer() {
+    soloFavoritos = false;
+    ambiente = null;
+    campo("search").value = "";
+}
+campo("type").onchange = () => {
+    borrador.type = Number(campo("type").value);
+    borrador.state = 0;
+    ajustar();
+};
+elemento("add").onclick = () => abrir({ ...new Device(), room_id: ambiente });
+elemento("cancel").onclick = () => modal.close();
+modal.addEventListener("cancel", e => { if (ocupado)
+    e.preventDefault(); });
+elemento("remove").onclick = () => {
+    if (confirm("\u00BFEliminar " + borrador.name + " de la vivienda?"))
+        guardar("DELETE", "/devices/" + borrador.id + "?version=" + borrador.version);
+};
+document.querySelector("form")!.onsubmit = e => {
+    e.preventDefault();
+    borrador.name = campo("name").value.trim();
+    borrador.description = campo("desc").value.trim();
+    if (!borrador.name || !borrador.description) {
+        elemento("error").textContent = "Completa el nombre y la descripci\u00F3n.";
+        return;
+    }
+    borrador.room_id = Number(campo("room").value) || null;
+    const { id, ...datos } = borrador;
+    if (id)
+        guardar("PUT", "/devices/" + id, datos);
+    else
+        guardar("POST", "/devices", datos);
+};
+elemento("home").onclick = () => { restablecer(); dibujar(); };
+elemento("fav").onclick = () => { restablecer(); soloFavoritos = true; dibujar(); };
+campo("search").oninput = () => dibujar();
+elemento("retry").onclick = cargar;
+cargar();

@@ -1,0 +1,201 @@
+@font-face{font-family:DM;src:url(tipografias/dm-sans/DMSans_400Regular.ttf)}
+@font-face{font-family:DM;font-weight:bold;src:url(tipografias/dm-sans/DMSans_700Bold.ttf)}
+@font-face{font-family:Lora;src:url(tipografias/lora/Lora_400Regular.ttf)}
+*{box-sizing:border-box}
+body{margin:auto;background:#eff1eb;color:#183e35;font:16px DM;padding:0 4%;max-width:1360px}
+header,header span,.tools,#rooms,.top,.actions,.state{display:flex;align-items:center;gap:10px}
+header{height:76px}
+header span{font:32px Lora;margin-right:auto}
+header img{width:35px}
+button,input,select{color:inherit;font:inherit;accent-color:#276552}
+button{cursor:pointer;background:none;border:none;font-weight:bold;border-radius:12px;padding:9px}
+button:hover,.active{background:#dae7db}
+section{background:url(img/paisaje-escritorio.svg) center/100% 100% no-repeat;aspect-ratio:1200/220;display:flex;flex-direction:column;justify-content:center;padding:3%;border-radius:22px;overflow:hidden}
+small{font-weight:bold;letter-spacing:1px}
+h1{font:clamp(32px,3.6vw,54px) Lora;margin:6px 0 12px}
+.tools{flex-wrap:wrap;margin:18px 0}
+h2{margin:0 auto 0 0}
+#rooms{gap:2px;font-size:14px}
+#search{background:url(img/iconos/search.svg) no-repeat 9px center;border:none;width:42px;padding:10px 0 10px 40px;border-radius:12px}
+#search:focus,#search:not(:placeholder-shown){width:145px;background-color:white}
+#add,#save{background:#286452;color:white;padding:13px 18px}
+#cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+article,dialog{background:white;border:1px solid #dce3dc;border-radius:20px;padding:21px;color:inherit}
+article:hover{border-color:#276552}
+.top{border-bottom:1px solid #e1e7df;padding-bottom:18px;margin-bottom:16px}
+.top>img,.symbol{background:#f5efdf;border-radius:50%;width:46px;height:46px;padding:10px;flex-shrink:0;font-size:23px;text-align:center}
+.top div{margin-right:auto;overflow-wrap:anywhere}
+.top button{padding:4px;font-size:21px}
+.top button img{width:19px}
+h3{margin:0;font-size:18px}
+.state,.actions{justify-content:space-between}
+strong{color:#256450;font-size:21px}
+input[type=checkbox]{appearance:none;background:#cad6cf;border-radius:30px;width:58px;height:30px;padding:3px;cursor:pointer}
+input:checked{background:#26634f}
+input[type=checkbox]:before{content:'';display:block;width:24px;height:24px;border-radius:50%;background:white}
+input:checked:before{margin-left:auto}
+#note{color:#526b61;font-size:14px}
+dialog{width:min(440px,94%)}
+dialog::backdrop{background:#12352e66}
+form{display:grid;gap:15px}
+label>*{display:block;width:100%;border:1px solid #bccdc4;border-radius:8px;padding:10px;background:white;margin-top:4px}
+@media(max-width:1050px){#cards{grid-template-columns:repeat(2,minmax(0,1fr))}#rooms{order:5;width:100%;overflow:auto}section{min-height:174px;background-size:cover;background-position:60%}}
+@media(max-width:700px){#cards{grid-template-columns:100%}section{background-image:url(img/paisaje-movil.svg);aspect-ratio:358/215;padding:6%;justify-content:flex-start}header{height:64px;font-size:13px;gap:1px}header span{font-size:25px;gap:4px}header img{width:27px}#add span,small{display:none}#add{padding:9px 12px}h1{font-size:clamp(24px,7vw,36px);margin:0 0 4px}h2{font-size:21px}#summary{font-size:13px}.tools{margin:14px 0;gap:5px}article{padding:17px}#cards{gap:12px}}
+section{width:100%} @media(min-width:701px) and (max-width:1050px){section{aspect-ratio:auto;height:180px;background-position:38%}}
+button:focus{background-color:#dae7db}
+button:focus-visible,input:focus-visible{outline:2px solid #256450}
+[type=checkbox]:not(:checked),[type=checkbox]:checked{position:static;opacity:1;pointer-events:auto}
+label{color:inherit;font-size:15px}
+select{display:block}
+#remove,#error{color:#982b21}
+.actions{flex-wrap:wrap}
+dialog{max-height:92vh;overflow:auto}
+[hidden]{display:none!important}
+#toast-container,#toast-container .toast{pointer-events:none}
+h2{font-size:26px;font-weight:bold}
+h3,strong{font-weight:bold}
+@media(max-width:700px){h2{font-size:21px}}
+
+/* El área de interacción es mayor que la barra visible. */
+input[type=range].browser-default {
+    --pista: linear-gradient(to right, #25654f var(--avance), #dce6df var(--avance));
+    -webkit-appearance: none;
+    appearance: none;
+    display: block;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    touch-action: pan-y;
+}
+input[type=range].browser-default:focus-visible {
+    outline: 2px solid #25654f;
+    outline-offset: 1px;
+    border-radius: 9px;
+}
+input[type=range].browser-default::-webkit-slider-runnable-track {
+    height: 8px;
+    background: var(--pista);
+    border: 0;
+    border-radius: 8px;
+}
+input[type=range].browser-default::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    margin-top: -7px;
+    background: white;
+    border: 3px solid #25654f;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px #123e3526;
+}
+input[type=range].browser-default:active::-webkit-slider-thumb {
+    box-shadow: 0 0 0 7px #25654f25;
+}
+input[type=range].browser-default::-moz-range-track {
+    height: 8px;
+    border: 0;
+    border-radius: 8px;
+    background: var(--pista);
+}
+input[type=range].browser-default::-moz-range-progress { background: transparent; }
+input[type=range].browser-default::-moz-range-thumb {
+    box-sizing: border-box;
+    width: 22px;
+    height: 22px;
+    background: white;
+    border: 3px solid #25654f;
+    border-radius: 50%;
+    box-shadow: 0 2px 5px #123e3526;
+}
+.limites {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -4px;
+    font-size: 13px;
+    color: #526b61;
+}
+.state strong { font-variant-numeric: tabular-nums; }
+article { display: flex; flex-direction: column; box-shadow: 0 3px 10px #173b3106; }
+.top div span { color: #536b63; font-size: 14px; }
+.top button { min-width: 32px; min-height: 40px; }
+.top button[aria-pressed=true] { color: #21674f; background: #edf5ef; }
+article .interruptor { flex: 1; min-height: 54px; }
+.apagado strong { color: #5c7169; }
+input[type=checkbox] { flex-shrink: 0; }
+input[type=checkbox]:before { box-shadow: 0 1px 4px #143a3233; }
+#toast-container .toast {
+    background: #204c40;
+    border-radius: 14px;
+    color: white;
+    font: bold 15px DM;
+    box-shadow: 0 4px 16px #153a3021;
+}
+#toast-container .toast:before { content: '✓'; margin-right: 9px; }
+@media (max-width: 420px) {
+    .top { gap: 6px; }
+    .top > img { width: 40px; height: 40px; padding: 8px; }
+    h3 { font-size: 16px; }
+}
+
+/* El borde confirma la escritura sin desplazar los controles. */
+article.confirmada {
+    border-color: #378462;
+    box-shadow: 0 0 0 2px #37846225;
+    animation: confirmar 1.35s forwards;
+}
+@keyframes confirmar {
+    60% { border-color: #378462; box-shadow: 0 0 0 2px #37846225; }
+    100% { border-color: #dce3dc; box-shadow: 0 3px 10px #173b3106; }
+}
+@media (prefers-reduced-motion: reduce) {
+    article.confirmada { animation: none; }
+}
+#toast-container .toast span { overflow-wrap: anywhere; min-width: 0; }
+@media (min-width: 993px) {
+    #toast-container { max-width: min(380px, 36vw); }
+    #toast-container .toast { max-width: 100%; justify-content: flex-start; }
+}
+@media (max-width: 992px) {
+    #toast-container .toast:not(:last-child) { display: none; }
+}
+@media (max-width: 700px) {
+    #rooms {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        justify-content: space-between;
+        gap: 0;
+        font-size: clamp(12px, 3.55vw, 14px);
+    }
+    #rooms button {
+        flex-shrink: 0;
+        min-height: 44px;
+        padding: 0 clamp(4px, 1.35vw, 9px);
+        white-space: nowrap;
+    }
+}
+@media (max-width: 992px) {
+    #toast-container {
+        top: auto;
+        bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+        left: 0;
+        right: 0;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+    }
+    #toast-container .toast {
+        width: auto;
+        min-width: 0;
+        max-width: 92%;
+        min-height: 38px;
+        margin: 0;
+        padding: 8px 16px;
+        font-size: 14px;
+        justify-content: center;
+    }
+}

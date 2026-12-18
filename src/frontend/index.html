@@ -1,117 +1,85 @@
-<!DOCTYPE html>
-  <html>
+<!doctype html>
+<html lang="es">
     <head>
-      <link href="https://fonts.googleapis.com/icon?family=Material+Icons" rel="stylesheet">
-      <link type="text/css" rel="stylesheet" href="./static/css/materialize.min.css"  media="screen,projection"/>
-      <link type="text/css" rel="stylesheet" href="./static/css/styles.css"  media="screen,projection"/>
-      <script type="text/javascript" src="./static/js/materialize.min.js"></script>
-      <script type="text/javascript" src="js/persona.js"></script>
-      <script type="text/javascript" src="js/usuario.js"></script>
-      <script type="text/javascript" src="js/device.js"></script>
-      <script type="text/javascript" src="js/frameWork.js"></script>
-      <script type="text/javascript" src="js/main.js"></script>
-      
-      <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Savia · Casa del Valle
+        </title>
+        <link rel="stylesheet" href="static/css/materialize.min.css">
+        <link rel="stylesheet" href="static/savia/savia.css">
     </head>
     <body>
+        <header>
+            <span>
+                <img src="static/savia/img/simbolo.svg" alt=""> Savia
+            </span>
+            <button id="home">Mi hogar
+            </button> /
+            <button id="fav">Favoritos
+            </button>
+        </header>
         <main>
-            <!-- Navigation bar -->
-            <nav style="background-color:#124580">
-                <div class="nav-wrapper">
-                    <a href="#!" class="brand-logo left" style="margin-left: 15px;">Smart Home</a>
-                    <ul id="nav-mobile" class="right" style="margin-right: 15px;">
-                        <li><a href="#">Help</a></li>
-                    </ul>
+            <section>
+                <small>HUANCAYO, PERÚ
+                </small>
+                <h1>Casa del Valle
+                </h1>
+                <div id="summary">
                 </div>
-            </nav>	
-            <!-- Page Body -->
-            <div class="container">
-<a class="waves-effect waves-light btn modal-trigger" href="#modal1">Modal</a>
-             <div class="row">
-
-             
-                <div class="col s6"> 
-                    <h2>Dispositivos ya cargados</h2>
-                    <ul id="dFormulario" class="collection">
-                    
-                    </ul>
-                </div>     
-           
-             
-
-                <br/>
-                <h3>Smart Home Web Client!</h3>
-                <br/>
-                <div class="row">
-                    <div class="input-field col s12 m12 l12 xl12">
-                        <textarea id="textarea_1" class="materialize-textarea" style="height: 150px;" readonly></textarea>
-                    </div>
+            </section>
+            <div class="tools">
+                <h2>Dispositivos
+                </h2>
+                <div id="rooms">
                 </div>
-            </div>	
-        </main>
-		<!-- Page Footer -->
-        <footer class="page-footer" style="background-color:#124580">
-            <div class="container">
-                <div class="row">
-                    <div class="col l6 s6">
-                        <h5 class="white-text">Smart Home</h5>
-                        <p class="grey-text text-lighten-4">Copyright ### - 2021</p>
-                    </div>
-                    <div class="col l6 s6">
-                        <h5 class="white-text right-align">Contact</h5>
-                        <p class="white-text right-align">
-                            <a class="grey-text text-lighten-3" href="!#">Email | </a>
-                            <a class="grey-text text-lighten-3" href="!#">Twitter | </a>
-                            <a class="grey-text text-lighten-3" href="!#">LinkedIn</a>
-                        </p>
-                    </div>
-                </div>
+                <input class="browser-default" id="search" type="search" placeholder="Buscar" aria-label="Buscar dispositivo">
+                <button disabled id="add" aria-label="Agregar dispositivo">＋
+                    <span> Agregar dispositivo
+                    </span>
+                </button>
             </div>
-        </footer>
-		<!--JavaScript at end of body for optimized loading-->
-	<!-- Modal Structure -->
-  <div id="modal1" class="modal">
-    <div class="modal-content">
-         <div col s6 style="height: 40%;">
-                    
-                    <h2>Formulario</h2>
-                    <p id="parrafo" > 
-                        dsakjkñadsñlkjsadñlk  adas 
-                    </p>
-       
-
-                    <div class="row">
-
-                        <div class="input-field col s6 m3 l3 lx1">
-                            <input id="iNombre" placeholder="Jose" type="text" class="validate">
-                            <label for="iNombre">Nombre</label>
-                        </div>
-                  
-                        <div class="input-field col s6 l3">
-                            <input id="iPasswor" type="password"> 
-                            <label for="iPasswor">Contraseña</label>
-                        </div>
-                        <div class="col s6 l3">
-                        <input type="date">
-                        </div>
-                        <div class="col s6 l3">
-                            
-                        <button  id="btnGuardar" class="btn waves-effect waves-light" >
-                            Guardar
-                            <i class="material-icons right">create</i>
-                        </button>
-                          <p>
-                            <label>
-                                <input id="iCheck" type="checkbox"   />
-                                <span>Guardar contraseña</span>
-                            </label>
-                            </p>
-                        </div>
-                    </div>
-                </div>  
-                </div>  
-    </div>
-
-  </div>
+            <div id="cards">
+            </div>
+            <p id="note" role="status">
+            </p>
+            <button id="retry" hidden>Reintentar
+            </button>
+        </main>
+        <dialog>
+            <form>
+                <h2 id="title">
+                </h2>
+                <label>Nombre
+                    <input class="browser-default" type="text" required maxlength="64" id="name">
+                </label>
+                <label>Descripción
+                    <input class="browser-default" type="text" required maxlength="128" id="desc">
+                </label>
+                <label>Ambiente
+                    <select class="browser-default" id="room">
+                    </select>
+                </label>
+                <label>Tipo
+                    <select class="browser-default" id="type">
+                    </select>
+                </label>
+                <div id="setting">
+                </div>
+                <div id="error" role="alert">
+                </div>
+                <div class="actions">
+                    <button type="button" id="remove">Eliminar
+                    </button>
+                    <button type="button" id="cancel">Cancelar
+                    </button>
+                    <button id="save">Guardar
+                    </button>
+                </div>
+            </form>
+        </dialog>
+        <script src="static/js/materialize.min.js">
+        </script>
+        <script type="module" src="js/main.js">
+        </script>
     </body>
-  </html>
+</html>

@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+* Se incorpora el tablero adaptable de Savia con filtros por ambiente, búsqueda y favoritos locales.
+* Se incorporan las tarjetas de interruptor y regulación según los límites, pasos y unidades de cada tipo de dispositivo.
+* Se incorporan el alta, la edición y la eliminación con confirmación desde el tablero.
+* Se incorporan las ilustraciones y tipografías locales de Savia.
+
 * Se incorpora el archivo `.gitattributes` para mantener los finales de línea LF entre Windows, Linux y macOS.
 * Se incorpora la tabla `DeviceTypes` para definir los tipos de dispositivos, sus controles, rangos de funcionamiento, unidades e iconos.
 * Se incorpora la tabla `Rooms` para organizar los dispositivos por ambientes.
@@ -43,6 +48,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Changed
 
+* Se organiza el cliente en módulos ES6 y se conserva el envío de solicitudes mediante FrameWork y ResponseListener.
+* Se representa el estado mediante un número normalizado y se envía la versión en las modificaciones y bajas.
+* Se reemplaza el listado inicial por tarjetas que consultan dispositivos, tipos y ambientes y actualizan la vista ante conflictos.
+
 * Se modifica el campo `state` de la tabla `Devices` para admitir valores decimales normalizados entre 0 y 1.
 * Se actualiza la codificación de las tablas a `utf8mb4` para admitir caracteres especiales y unidades de temperatura.
 * Se configura la eliminación de ambientes mediante `ON DELETE SET NULL`, permitiendo conservar los dispositivos asociados.
@@ -61,6 +70,13 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se presenta el estado numérico en el listado de consulta y se informa cuando no existen dispositivos o falla la consulta.
 
 ### Fixed
+
+* Se muestra cada cambio confirmado con el nombre del dispositivo y su estado. Los avisos se apilan en escritorio y en pantallas de hasta 992 px solo se muestra el último con una nueva animación.
+* Se desactivan los controles del tablero durante una escritura pendiente para evitar cambios aparentes que el servidor no recibe.
+* Se adapta la fila de ambientes al ancho disponible en celulares y se compactan los avisos del formulario.
+
+* Se centra el indicador de los controles deslizantes y se sincroniza el relleno de la barra con el valor seleccionado en las tarjetas y el formulario.
+* Se muestran los límites de cada escala y se identifica el valor con su unidad para lectores de pantalla.
 
 * Se corrige el envío de datos en formato JSON mediante `XMLHttpRequest`, permitiendo utilizar solicitudes `PUT` y `PATCH` además de `POST`.
 * Se establece el encabezado `Content-Type` correspondiente cuando la solicitud incluye datos en formato JSON.
