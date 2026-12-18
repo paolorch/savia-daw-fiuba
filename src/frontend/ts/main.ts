@@ -395,14 +395,34 @@ elemento("discard").onclick = () => {
 };
 elemento("add").onclick = () => abrir({ ...new Device(), room_id: ambiente });
 elemento("cancel").onclick = () => modal.close();
+// Alternar las dos vistas sin reconstruir el formulario ni perder el borrador.
+const panelBaja = elemento("deletePanel");
+function confirmarBaja(mostrar: boolean) {
+    modal.querySelector("form")!.hidden = mostrar;
+    panelBaja.hidden = !mostrar;
+    modal.setAttribute("aria-labelledby", mostrar ? "deleteTitle" : "title");
+    if (mostrar) {
+        const equipo = equipos.find(d => d.id === borrador.id);
+        elemento("deleteName").textContent = equipo ? equipo.name : borrador.name;
+        modal.setAttribute("aria-describedby", "deleteQuestion");
+        elemento("backToEdit").focus();
+    } else {
+        modal.removeAttribute("aria-describedby");
+        elemento("remove").focus();
+    }
+}
 modal.addEventListener("cancel", e => {
-    if (ocupado) {
+    if (ocupado || !panelBaja.hidden) {
         e.preventDefault();
+        if (!ocupado) confirmarBaja(false);
     }
 });
-elemento("remove").onclick = () => {
-    if (confirm("\u00BFEliminar " + borrador.name + " de la vivienda?"))
-        guardar("DELETE", "/devices/" + borrador.id + "?version=" + borrador.version);
+elemento("remove").onclick = () => confirmarBaja(true);
+elemento("backToEdit").onclick = () => confirmarBaja(false);
+elemento("confirmDelete").onclick = () => {
+    if (ocupado || panelBaja.hidden || !borrador.id) return;
+    confirmarBaja(false);
+    guardar("DELETE", "/devices/" + borrador.id + "?version=" + borrador.version);
 };
 document.querySelector("form")!.onsubmit = e => {
     e.preventDefault();

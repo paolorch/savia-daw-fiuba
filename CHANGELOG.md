@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+* Se confirma la eliminación dentro del diálogo de edición y se conserva el borrador al cancelar o pulsar Escape.
+* Se documenta el uso de Materialize y de los controles HTML del tablero.
 * Se incluye DeviceActivity en el esquema inicial de MySQL y se mantiene la creación automática para bases existentes.
 * Se responde con un mensaje JSON y estado 404 cuando la ruta solicitada no existe.
 

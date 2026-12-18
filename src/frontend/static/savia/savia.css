@@ -303,3 +303,10 @@ dialog #remove { margin-right: auto; }
     header span { font-size:21px }
     header button { padding:4px; font-size:12px }
 }
+
+/* Confirmación de baja dentro del diálogo de edición. */
+#deletePanel p { margin: 14px 0; line-height: 1.45; overflow-wrap: anywhere; }
+#deleteName { font-weight: bold; }
+#deletePanel .actions { margin-top: 22px; }
+#confirmDelete { color: white; background: #982b21; padding: 10px 18px; }
+#confirmDelete:hover { background: #7b211a; }

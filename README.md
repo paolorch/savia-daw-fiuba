@@ -162,7 +162,11 @@ Completá los pasos para agregar un dispositivo desde el cliente web.
 
 ### Frontend
 
-Completá todos los detalles sobre cómo armaste el frontend, sus interacciones, etc.
+Savia utiliza la grilla de Materialize para distribuir las tarjetas según el ancho disponible. El indicador de progreso acompaña la carga de datos y los avisos de `M.toast` comunican cambios guardados y conflictos de versión. El tablero se actualiza mediante solicitudes asíncronas sin recargar la página.
+
+El alta y la edición comparten un elemento HTML `<dialog>`. Al abrirlo con `showModal()`, el navegador restringe la interacción al diálogo. Los controles nativos de selección y rango conservan el manejo por teclado y permiten presentar cada escala con sus propias unidades.
+
+Al solicitar una baja, el mismo diálogo muestra el nombre guardado del dispositivo y enfoca **Cancelar**. Cancelar o pulsar Escape devuelve al formulario con los cambios pendientes. Solo la confirmación explícita envía la solicitud de eliminación con la versión del equipo.
 
 ### Backend
 

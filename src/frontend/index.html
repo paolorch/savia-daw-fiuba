@@ -98,6 +98,15 @@
                     </button>
                 </div>
             </form>
+            <div id="deletePanel" hidden>
+                <h2 id="deleteTitle">Eliminar dispositivo</h2>
+                <p id="deleteQuestion">¿Quieres eliminar <strong id="deleteName"></strong> de la vivienda?</p>
+                <p>Esta acción no se puede deshacer.</p>
+                <div class="actions">
+                    <button type="button" id="backToEdit">Cancelar</button>
+                    <button type="button" id="confirmDelete">Eliminar</button>
+                </div>
+            </div>
         </dialog>
         <dialog id="history" aria-labelledby="historyTitle">
             <div class="historyHead">
