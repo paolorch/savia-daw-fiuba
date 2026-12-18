@@ -6,7 +6,7 @@ const express = require('express');
 const app = express();
 const connection = require('./mysql-connector');
 
-const { validarDispositivo, estadoValido } = require('./validaciones');
+const { validarDispositivo, estadoValido, versionValida } = require('./validaciones');
 const { buscarTipo, buscarAmbiente } = require('./consultas');
 
 // Interpretar el contenido JSON de las solicitudes.
@@ -207,6 +207,127 @@ app.post('/devices', function(req, res) {
             }
 
             guardar();
+        });
+    });
+});
+
+// Actualizar el estado evitando sobrescribir modificaciones simultáneas.
+app.patch('/devices/:id/state', function(req, res) {
+
+    const id = Number(req.params.id);
+    const { state, version } = req.body || {};
+
+    function invalido(campo, mensaje) {
+        return res.status(400).send({
+            mensaje,
+            campos: { [campo]: mensaje }
+        });
+    }
+
+    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+        return invalido('id', 'El id debe ser un entero positivo.');
+    }
+
+    if (!versionValida(version)) {
+        return invalido('version', 'La versión debe ser un entero positivo.');
+    }
+
+    if (!Number.isFinite(state) || state < 0 || state > 1) {
+        return invalido('state', 'El estado debe ser un número entre 0 y 1.');
+    }
+
+    const lectura = `
+        SELECT id, name, description, state, type, room_id, version
+        FROM Devices
+        WHERE id = ?
+    `;
+
+    function fallo(error) {
+
+        console.error('Error al cambiar el estado:', error.code);
+
+        const temporal = [
+            'ECONNREFUSED',
+            'ECONNRESET',
+            'ETIMEDOUT',
+            'EAI_AGAIN',
+            'ENOTFOUND',
+            'PROTOCOL_CONNECTION_LOST'
+        ].includes(error.code);
+
+        return res.status(temporal ? 503 : 500).send({
+            mensaje: 'No se pudo confirmar el estado. Consulte el dispositivo antes de reintentar.'
+        });
+    }
+
+    // Distinguir un dispositivo eliminado de una versión desactualizada.
+    function conflicto(error, filas) {
+
+        if (error) {
+            return fallo(error);
+        }
+
+        if (!filas.length) {
+            return res.status(404).send({
+                mensaje: 'El dispositivo solicitado no existe.'
+            });
+        }
+
+        return res.status(409).send({
+            mensaje: 'El dispositivo cambió. Actualice los datos antes de continuar.'
+        });
+    }
+
+    connection.query(lectura, [id], function(error, filas) {
+
+        if (error || !filas.length) {
+            return conflicto(error, filas);
+        }
+
+        const dispositivo = filas[0];
+
+        if (dispositivo.version !== version) {
+            return conflicto(null, filas);
+        }
+
+        buscarTipo(dispositivo.type, function(error, tipo) {
+
+            if (error) {
+                return fallo(error);
+            }
+
+            if (!tipo || !estadoValido(state, tipo)) {
+                return invalido('state', 'El estado no corresponde a la escala del dispositivo.');
+            }
+
+            if (dispositivo.state === state) {
+                return res.status(409).send({
+                    mensaje: 'El dispositivo ya tiene ese estado.'
+                });
+            }
+
+            // Comprobar e incrementar la versión en una misma operación.
+            const sql = `
+                UPDATE Devices
+                SET state = ?, version = version + 1
+                WHERE id = ? AND version = ?
+            `;
+
+            connection.query(sql, [state, id, version], function(error, resultado) {
+
+                if (error) {
+                    return fallo(error);
+                }
+
+                if (resultado.affectedRows === 0) {
+                    return connection.query(lectura, [id], conflicto);
+                }
+
+                dispositivo.state = state;
+                dispositivo.version = version + 1;
+
+                return res.status(200).send(dispositivo);
+            });
         });
     });
 });

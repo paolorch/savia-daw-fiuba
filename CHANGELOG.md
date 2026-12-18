@@ -33,6 +33,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora `POST /devices` para registrar dispositivos con ambiente opcional. Se devuelve el código 201, la ubicación del recurso en `Location` y el registro recuperado de MySQL.
 * Se incorpora `consultas.js` para verificar el tipo y el ambiente antes del alta. Se valida el estado según la escala del tipo seleccionado.
 * Se identifican los campos inválidos mediante una respuesta HTTP 400.
+* Se incorpora `PATCH /devices/:id/state` para actualizar el estado de un dispositivo según la escala y el paso definidos para su tipo.
+* Se implementa el control de concurrencia optimista mediante la comprobación y el incremento de la versión en una misma sentencia SQL.
+* Se distinguen los conflictos por versión desactualizada y por repetición del estado vigente mediante mensajes específicos y el código HTTP 409.
 
 ### Changed
 
