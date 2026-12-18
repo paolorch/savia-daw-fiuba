@@ -1,4 +1,7 @@
 
+const TIPO_LUZ: number = 0;
+const TIPO_PERSIANA: number = 1;
+
 class Main implements EventListenerObject,ResponseListener{
     public persona: Persona;
     public fw: FrameWork;
@@ -6,6 +9,7 @@ class Main implements EventListenerObject,ResponseListener{
 
         this.persona = new Persona("Matias", "Ramos", 321321);
         this.fw = new FrameWork();
+        this.buscarDevices();
     }
 
 
@@ -60,9 +64,12 @@ class Main implements EventListenerObject,ResponseListener{
         
         if (status == 200) {
                     
-                    let ul: HTMLElement = document.getElementById("dFormulario"); 
+                    let ul: HTMLElement | null = document.getElementById('dFormulario');
+                    if (ul === null) {
+                        return;
+                    }
                     //console.log(consulta.responseText);
-
+                    ul.textContent = '';
                     let devices:Array<Device> = JSON.parse(resutl);
                     
                     for (let s of devices) {
@@ -70,7 +77,7 @@ class Main implements EventListenerObject,ResponseListener{
                         
                         item += `<li class="collection-item avatar">`
                             
-                        if (s.type == 1) {
+                        if (s.type === TIPO_LUZ) {
                             item += `<img src="./static/images/lightbulb.png" alt="" class="circle">`;
                         } else {
                             item += `<img src="./static/images/window.png" alt="" class="circle">`;
@@ -114,7 +121,7 @@ class Main implements EventListenerObject,ResponseListener{
                     }
                     
                     for (let s of devices) {
-                        let cbSwitch: HTMLInputElement = document.getElementById("cb_"+s.id);
+                        let cbSwitch: HTMLInputElement = <HTMLInputElement>document.getElementById('cb_' + s.id);
                             cbSwitch.addEventListener("click", this);
                     }
                 } else {
@@ -137,7 +144,7 @@ class Main implements EventListenerObject,ResponseListener{
                 }
             }
         };
-        consulta.open("POST", "http://localhost:8000/cambiarEstado", true);
+        consulta.open('POST', '/cambiarEstado', true);
         consulta.setRequestHeader("Content-Type", "application/json");
         
         consulta.send(JSON.stringify(disp));
@@ -146,23 +153,23 @@ class Main implements EventListenerObject,ResponseListener{
 
 
     private buscarDevices(): void {
-     
-        thisfw.ejecutarRequest("GET", "http://localhost:8000/devices", this); 
-       
-               
-
-        console.log("Termine de hacer la consulta");
+    this.fw.ejecutarRequest('GET', '/devices', this);
     }
 }
 
 
-declare var M;
+declare const M: {
+    toast(options: { html: string, classes: string }): void;
+    Modal: {
+        init(element: HTMLElement, options?: object): void;
+    };
+};
+
+
 window.addEventListener("load", () => {
     let miClase: Main = new Main();
-    let boton: HTMLInputElement = document.getElementById("btn");
-    boton.addEventListener("click", miClase);
 
-    let btnGuardar: HTMLInputElement = document.getElementById("btnGuardar");
+    let btnGuardar: HTMLButtonElement = <HTMLButtonElement>document.getElementById('btnGuardar');
 
     btnGuardar.addEventListener("click", miClase);
   
@@ -172,18 +179,11 @@ window.addEventListener("load", () => {
     let personaStr = JSON.stringify(personasJson);
 
 
-    let modal: HTMLElement = document.getElementById("modal1");
-    M.Modal.init(modal, null);
+    let modal: HTMLElement | null = document.getElementById('modal1');
 
-
-
-  
-
-
-
-    
-    
-  
+    if (modal !== null) {
+        M.Modal.init(modal);
+    }
 
     
 });

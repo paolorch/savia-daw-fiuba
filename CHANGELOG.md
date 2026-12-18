@@ -24,6 +24,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora el endpoint `GET /types` para consultar los tipos de dispositivos y sus características de funcionamiento.
 * Se incorpora el endpoint `GET /rooms` para consultar los ambientes registrados.
 * Se incorpora el endpoint `GET /health` para verificar la disponibilidad del servidor y su comunicación con MySQL.
+* Se incorpora la consulta automática de dispositivos al iniciar la aplicación.
+* Se incorporan constantes para identificar los tipos de dispositivos correspondientes a luces y persianas.
 
 ### Changed
 
@@ -40,17 +42,25 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se actualiza el endpoint `GET /devices` para incluir el identificador del ambiente y la versión de cada dispositivo, ordenando los resultados por identificador.
 * Se actualiza el manejo de errores de las consultas a MySQL mediante códigos de respuesta HTTP y mensajes descriptivos.
 * Se actualiza el tipado de los parámetros y del retorno del método `ejecutarRequest` de la clase `FrameWork`.
+* Se reemplazan las direcciones HTTP locales del frontend por rutas relativas para permitir el acceso desde distintos equipos.
+* Se actualiza la declaración de los componentes de Materialize utilizados en TypeScript.
 
 ### Fixed
 
 * Se corrige el envío de datos en formato JSON mediante `XMLHttpRequest`, permitiendo utilizar solicitudes `PUT` y `PATCH` además de `POST`.
 * Se establece el encabezado `Content-Type` correspondiente cuando la solicitud incluye datos en formato JSON.
+* Se corrige la referencia a la instancia de `FrameWork` utilizada para consultar los dispositivos.
+* Se corrigen los errores de tipado asociados a los elementos HTML en `main.ts`.
+* Se verifica la existencia de los elementos del listado y del formulario modal antes de utilizarlos.
+* Se limpia el contenido del listado antes de incorporar los dispositivos obtenidos en cada consulta, evitando registros duplicados.
+* Se corrige la identificación de los iconos correspondientes a luces y persianas de la aplicación base.
 
 ### Removed
 
 * Se elimina la propiedad obsoleta `version` del archivo `docker-compose.yml`.
 * Se retiran las rutas de demostración `/algo` y `/cambiarEstado` de la aplicación base.
 * Se retira temporalmente la consulta individual de dispositivos para incorporar posteriormente su validación y parametrización.
+* Se elimina el botón Consultar y su controlador de eventos, debido a la implementación de la carga automática de dispositivos.
 
 ### Security
 
