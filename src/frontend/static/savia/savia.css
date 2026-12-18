@@ -270,3 +270,7 @@ dialog #remove { margin-right: auto; }
     #filterType {width: min(100%, 195px)}
     #clear {order:3; width:100%}
 }
+
+#toast-container .toast.conflicto { background: #814315; color: white; }
+#toast-container .toast.conflicto::before { content: "!"; font-weight: bold; }
+@media (max-width: 992px) { #toast-container .toast.conflicto { transform: translateY(-24px); } }

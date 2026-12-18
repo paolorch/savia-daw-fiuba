@@ -4,6 +4,7 @@ import { crear, Tarjeta } from "./tarjeta.js";
 declare const M: {
     toast(opciones: {
         html: HTMLElement;
+        classes?: string;
         displayLength: number;
         inDuration: number;
         outDuration: number;
@@ -154,6 +155,12 @@ async function guardar(metodo: string, ruta: string, datos?: object) {
         else if (error.status === 409 || error.status === 404 || !error.status) {
             if (modal.open)
                 modal.close();
+            if (error.status === 409) {
+                const aviso = document.createElement("span");
+                aviso.setAttribute("role", "alert");
+                aviso.textContent = error.message;
+                M.toast({ html: aviso, classes: "conflicto", displayLength: 5000, inDuration: 220, outDuration: 160 });
+            }
             await cargar();
             elemento("note").textContent = error.message + " " + elemento("note").textContent;
         }
