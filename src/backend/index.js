@@ -1,59 +1,132 @@
 //=======[ Settings, Imports & Data ]==========================================
 
-var PORT    = 3000;
+const PORT = 3000;
 
-var express = require('express');
-var app     = express();
-var connection   = require('./mysql-connector');
+const express = require('express');
+const app = express();
+const connection = require('./mysql-connector');
 
-// to parse application/json
-app.use(express.json()); 
-// to serve static files
+// Interpretar el contenido JSON de las solicitudes.
+app.use(express.json());
+
+// Publicar los archivos del cliente web.
 app.use(express.static('/home/node/app/static/'));
 
 //=======[ Main module code ]==================================================
 
-app.get('/devices/', function(req, res, next) {
-    connection.query("SELECT * FROM Devices",function(error,respuesta,campos){
-        if(error!=null){
-            res.status(500).send({mensaje:"No funciono la consulta"})
-        }else{
-            res.status(200).send(respuesta);
+// Consultar los dispositivos registrados en la vivienda.
+app.get('/devices', function(req, res) {
+
+    const sql = `
+        SELECT
+            id,
+            name,
+            description,
+            state,
+            type,
+            room_id,
+            version
+        FROM Devices
+        ORDER BY id
+    `;
+
+    connection.query(sql, function(error, respuesta) {
+
+        if (error) {
+            console.error('Error al consultar dispositivos:', error.code);
+
+            return res.status(500).send({
+                mensaje: 'No se pudieron consultar los dispositivos.'
+            });
         }
 
+        res.status(200).send(respuesta);
     });
-    
 });
 
-app.get('/devices/:id', function(req, res, next) {
-     connection.query("SELECT * FROM Devices where id= "+req.params.id,function(error,respuesta,campos){
-        if(error!=null){
-            res.status(500).send({mensaje:"No funciono la consulta "+error})
-        }else{
-            res.status(200).send(respuesta);
+// Consultar los tipos de dispositivos y sus rangos de funcionamiento.
+app.get('/types', function(req, res) {
+
+    const sql = `
+        SELECT
+            id,
+            name,
+            control,
+            min_value,
+            max_value,
+            step_value,
+            unit,
+            icon
+        FROM DeviceTypes
+        ORDER BY id
+    `;
+
+    connection.query(sql, function(error, respuesta) {
+
+        if (error) {
+            console.error('Error al consultar tipos:', error.code);
+
+            return res.status(500).send({
+                mensaje: 'No se pudieron consultar los tipos de dispositivos.'
+            });
         }
 
+        res.status(200).send(respuesta);
     });
 });
-app.get('/algo',(req,res,next)=>{
-  
-    res.send("<h1>Hola mundo</h1>");
-}) 
 
-app.post('/cambiarEstado',(req,res,next)=>{
-    if(req.body.id!=undefined){
-        
-        console.log(req.body.id);
+// Consultar los ambientes disponibles en la vivienda.
+app.get('/rooms', function(req, res) {
 
-        console.log(req.body.state);
-        res.send({mensaje:'salio todo bien'});
-    }else{
-        res.status(409).send({mensaje:'No estaba el id'})
-    }
-})
+    const sql = `
+        SELECT
+            id,
+            name,
+            icon
+        FROM Rooms
+        ORDER BY id
+    `;
 
-app.listen(PORT, function(req, res) {
-    console.log("NodeJS API running correctly");
+    connection.query(sql, function(error, respuesta) {
+
+        if (error) {
+            console.error('Error al consultar ambientes:', error.code);
+
+            return res.status(500).send({
+                mensaje: 'No se pudieron consultar los ambientes.'
+            });
+        }
+
+        res.status(200).send(respuesta);
+    });
+});
+
+// Verificar que el servidor pueda consultar la base de datos.
+app.get('/health', function(req, res) {
+
+    const sql = 'SELECT 1 FROM Devices LIMIT 1';
+
+    connection.query(sql, function(error, respuesta) {
+
+        if (error) {
+            console.error('Error de disponibilidad:', error.code);
+
+            return res.status(503).send({
+                estado: 'error',
+                mensaje: 'La base de datos no se encuentra disponible.'
+            });
+        }
+
+        res.status(200).send({
+            estado: 'ok',
+            mensaje: 'Servicio disponible.'
+        });
+    });
+});
+
+// Iniciar el servidor HTTP.
+app.listen(PORT, function() {
+    console.log('Servidor Savia activo en el puerto ' + PORT);
 });
 
 //=======[ End of file ]=======================================================

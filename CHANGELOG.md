@@ -21,6 +21,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora la configuración de un usuario de MySQL destinado a la aplicación.
 * Se incorpora un límite de diez conexiones simultáneas a la base de datos y una cola de espera para las solicitudes adicionales.
 * Se incorpora la configuración explícita de la codificación `utf8mb4` en el conector de MySQL.
+* Se incorpora el endpoint `GET /types` para consultar los tipos de dispositivos y sus características de funcionamiento.
+* Se incorpora el endpoint `GET /rooms` para consultar los ambientes registrados.
+* Se incorpora el endpoint `GET /health` para verificar la disponibilidad del servidor y su comunicación con MySQL.
 
 ### Changed
 
@@ -34,10 +37,14 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se restringe el acceso a phpMyAdmin a la interfaz local del equipo.
 * Se reemplaza la conexión individual a MySQL por un pool de conexiones mediante `mysql.createPool()`, permitiendo administrar y reutilizar las conexiones disponibles.
 * Se modifica el conector de MySQL para obtener los parámetros de conexión mediante las variables de entorno proporcionadas por Docker Compose.
+* Se actualiza el endpoint `GET /devices` para incluir el identificador del ambiente y la versión de cada dispositivo, ordenando los resultados por identificador.
+* Se actualiza el manejo de errores de las consultas a MySQL mediante códigos de respuesta HTTP y mensajes descriptivos.
 
 ### Removed
 
 * Se elimina la propiedad obsoleta `version` del archivo `docker-compose.yml`.
+* Se retiran las rutas de demostración `/algo` y `/cambiarEstado` de la aplicación base.
+* Se retira temporalmente la consulta individual de dispositivos para incorporar posteriormente su validación y parametrización.
 
 ### Security
 
