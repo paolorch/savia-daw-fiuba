@@ -27,6 +27,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora la consulta automática de dispositivos al iniciar la aplicación.
 * Se incorporan constantes para identificar los tipos de dispositivos correspondientes a luces y persianas.
 * Se restablece la consulta individual mediante `GET /devices/:id`. Se devuelve un objeto con el dispositivo solicitado, el código 400 si el identificador es inválido o el código 404 si el dispositivo no existe.
+* Se incorpora el módulo `validaciones.js` para comprobar los campos de alta y edición de dispositivos y devolver los errores por campo.
+* Se valida el estado según el control, el rango y el paso definidos en `DeviceTypes`, con la precisión de cuatro decimales de `Devices.state`.
+* Se comprueba que la versión recibida para editar un dispositivo sea un entero positivo.
 
 ### Changed
 
