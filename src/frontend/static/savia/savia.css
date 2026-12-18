@@ -274,3 +274,7 @@ dialog #remove { margin-right: auto; }
 #toast-container .toast.conflicto { background: #814315; color: white; }
 #toast-container .toast.conflicto::before { content: "!"; font-weight: bold; }
 @media (max-width: 992px) { #toast-container .toast.conflicto { transform: translateY(-24px); } }
+
+#draft { padding: 14px; background: #fff6df; border-radius: 14px; margin-bottom: 14px; }
+#draft p { margin: 0 0 8px; }
+#resume { background: #286452; color: white; }

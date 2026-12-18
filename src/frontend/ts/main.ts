@@ -50,6 +50,9 @@ let ambiente: number | null = null;
 let soloFavoritos = false;
 let favoritos = new Set<number>();
 let borrador: Device;
+// Una sesión de edición conserva el valor elegido para cada tipo.
+let estados = new Map<number, number>();
+let pendiente: Device | null = null;
 let ocupado = false;
 try {
     favoritos = new Set<number>(JSON.parse(localStorage.getItem("savia.favoritos") || "[]"));
@@ -155,7 +158,13 @@ async function guardar(metodo: string, ruta: string, datos?: object) {
             mostrarErrores(error.campos);
             elemento("error").textContent = error.message;
         }
-        else if (error.status === 409 || error.status === 404 || !error.status) {
+        else if (error.status === 409 || error.status === 404 || !error.status || error.status >= 500) {
+            // Una respuesta perdida no permite saber si se realizó la escritura.
+            // Guardar una copia y consultar el servidor sin repetir el envío.
+            if (metodo === "POST" || metodo === "PUT") {
+                pendiente = { ...borrador };
+                elemento("draft").hidden = false;
+            }
             if (modal.open)
                 modal.close();
             if (error.status === 409) {
@@ -289,6 +298,7 @@ function ajustar() {
 function abrir(d: Device) {
     if (ocupado)
         return;
+    estados.clear();
     borrador = d;
     elemento("title").textContent = d.id ? "Editar dispositivo" : "Agregar dispositivo";
     elemento("remove").hidden = !d.id;
@@ -309,9 +319,33 @@ function restablecer() {
     campo("search").value = "";
 }
 campo("type").onchange = () => {
+    estados.set(borrador.type, borrador.state);
     borrador.type = Number(campo("type").value);
-    borrador.state = 0;
+    borrador.state = estados.get(borrador.type) ?? 0;
     ajustar();
+};
+elemento("resume").onclick = () => {
+    if (!pendiente || !disponible || ocupado) return;
+    const copia = { ...pendiente };
+    if (copia.id) {
+        const actual = equipos.find(d => d.id === copia.id);
+        if (!actual) {
+            elemento("note").textContent = "El dispositivo ya no existe. Descarta el borrador.";
+            return;
+        }
+        if (actual.version !== copia.version) {
+            if (!confirm("La versión cambió. Revisa la tarjeta de " + actual.name +
+                ". ¿Recuperar tus datos para editar la versión actual?")) return;
+            copia.version = actual.version;
+        }
+    }
+    pendiente = null;
+    elemento("draft").hidden = true;
+    abrir(copia);
+};
+elemento("discard").onclick = () => {
+    pendiente = null;
+    elemento("draft").hidden = true;
 };
 elemento("add").onclick = () => abrir({ ...new Device(), room_id: ambiente });
 elemento("cancel").onclick = () => modal.close();

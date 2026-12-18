@@ -80,6 +80,10 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Fixed
 
+* Se conserva el estado seleccionado por tipo durante la edición de un dispositivo.
+* Se permite recuperar el último borrador de alta o edición tras una interrupción, sin repetir automáticamente la escritura.
+* Se devuelven mensajes JSON ante cuerpos JSON mal formados o demasiado grandes.
+
 * Se unifica el manejo de errores temporales de conexión con MySQL para devolver HTTP 503 y distinguirlos de errores internos en las consultas.
 
 * Se evita duplicar el mensaje de conexión cuando fallan una escritura y la recarga posterior. Reintentar vuelve a consultar el tablero sin reenviar la modificación.

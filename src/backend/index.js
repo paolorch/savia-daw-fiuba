@@ -12,6 +12,17 @@ const { buscarTipo, buscarAmbiente } = require('./consultas');
 // Interpretar el contenido JSON de las solicitudes.
 app.use(express.json());
 
+// Express entrega los errores del analizador al middleware de cuatro argumentos.
+app.use(function(error, req, res, next) {
+    if (error.type === 'entity.parse.failed') {
+        return res.status(400).json({ mensaje: 'El cuerpo JSON no es válido.' });
+    }
+    if (error.type === 'entity.too.large') {
+        return res.status(413).json({ mensaje: 'El cuerpo de la solicitud es demasiado grande.' });
+    }
+    next(error);
+});
+
 // Publicar los archivos del cliente web.
 app.use(express.static('/home/node/app/static/'));
 
