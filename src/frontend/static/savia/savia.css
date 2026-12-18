@@ -217,3 +217,38 @@ article.confirmada {
 @media (max-width: 600px) {
     #cards .top button { min-height: 44px; min-width: 40px; }
 }
+
+/* Alta y edición comparten el formulario y sus mensajes. */
+dialog {
+    width: min(490px, 94vw);
+    max-height: 92dvh;
+    padding: clamp(16px, 4vw, 28px);
+    box-shadow: 0 20px 65px #12352e30;
+    overscroll-behavior: contain;
+}
+dialog form { gap: 14px; }
+dialog h2 { font: 26px Lora; margin-bottom: 2px; }
+dialog label { font-weight: bold; font-size: 14px; }
+dialog label input, dialog label select {
+    min-height: 44px;
+    font: 16px DM;
+    border-radius: 10px;
+    color: #183e35;
+}
+dialog [aria-invalid=true] { border-color: #ac352c; }
+dialog .detalle-error, dialog #error {
+    color: #962d27;
+    font: 14px DM;
+    padding: 0;
+    border: 0;
+    overflow-wrap: anywhere;
+}
+dialog .detalle-error:empty, dialog #error:empty { display: none; }
+dialog #setting { background: #f1f5ef; padding: 13px 15px; border-radius: 14px; }
+dialog .actions { gap: 6px; justify-content: flex-end; }
+dialog .actions button { min-height: 44px; }
+dialog #remove { margin-right: auto; }
+@media (max-width: 420px) {
+    dialog .actions { display: grid; grid-template-columns: 1fr 1fr; }
+    dialog #remove { grid-row: 2; grid-column: 1 / -1; margin: auto; }
+}

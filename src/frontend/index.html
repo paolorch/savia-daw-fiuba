@@ -45,26 +45,31 @@
             <button id="retry" hidden>Reintentar
             </button>
         </main>
-        <dialog>
-            <form>
+        <dialog aria-labelledby="title">
+            <form novalidate>
                 <h2 id="title">
                 </h2>
                 <label>Nombre
                     <input class="browser-default" type="text" required maxlength="64" id="name">
+                <span class="detalle-error" id="error-name"></span>
                 </label>
                 <label>Descripción
                     <input class="browser-default" type="text" required maxlength="128" id="desc">
+                <span class="detalle-error" id="error-desc"></span>
                 </label>
                 <label>Ambiente
                     <select class="browser-default" id="room">
                     </select>
+                <span class="detalle-error" id="error-room"></span>
                 </label>
-                <label>Tipo
+                <label>Tipo de dispositivo
                     <select class="browser-default" id="type">
                     </select>
+                <span class="detalle-error" id="error-type"></span>
                 </label>
-                <div id="setting">
+                <div id="setting" role="group" aria-label="Estado">
                 </div>
+                <span class="detalle-error" id="error-setting"></span>
                 <div id="error" role="alert">
                 </div>
                 <div class="actions">

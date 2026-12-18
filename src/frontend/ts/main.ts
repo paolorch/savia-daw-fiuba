@@ -71,7 +71,7 @@ function solicitar(metodo: string, ruta: string, datos?: object): Promise<any> {
                 if (status === 200 || status === 201)
                     resolve(respuesta);
                 else
-                    reject({ status, message: respuesta.mensaje || "No se pudo completar la solicitud." });
+                    reject({ status, campos: respuesta.campos, message: respuesta.mensaje || "No se pudo completar la solicitud." });
             }
         }, datos);
     });
@@ -127,7 +127,11 @@ async function guardar(metodo: string, ruta: string, datos?: object) {
     }
     catch (error) {
         document.querySelectorAll("#toast-container .toast").forEach(nodo => nodo.setAttribute("hidden", ""));
-        if (error.status === 409 || error.status === 404 || !error.status) {
+        if (modal.open && error.status === 400 && error.campos) {
+            mostrarErrores(error.campos);
+            elemento("error").textContent = error.message;
+        }
+        else if (error.status === 409 || error.status === 404 || !error.status) {
             if (modal.open)
                 modal.close();
             await cargar();
@@ -213,6 +217,24 @@ function dibujar(confirmado?: number) {
     if (!panel.children.length)
         crear(panel, "p", "No hay dispositivos en esta vista.");
 }
+// Asociar los nombres de la API con los controles del formulario.
+function mostrarErrores(errores: Record<string, string>): void {
+    const ids: Record<string, string> = {
+        name: "name", description: "desc", room_id: "room", type: "type", state: "setting"
+    };
+    let primero: HTMLElement | undefined;
+    for (const clave of Object.keys(ids)) {
+        const id = ids[clave];
+        const control = id === "setting" ? elemento(id).querySelector("input")! : elemento(id);
+        const detalle = elemento("error-" + id);
+        detalle.textContent = errores[clave] || "";
+        control.setAttribute("aria-describedby", detalle.id);
+        control.setAttribute("aria-invalid", String(!!errores[clave]));
+        if (errores[clave] && !primero) primero = control;
+    }
+    if (primero) primero.focus();
+}
+
 function ajustar() {
     const destino = elemento("setting");
     destino.textContent = "";
@@ -230,7 +252,9 @@ function abrir(d: Device) {
     campo("room").value = String(d.room_id ?? "");
     campo("type").value = String(d.type);
     ajustar();
+    mostrarErrores({});
     modal.showModal();
+    modal.scrollTop = 0;
 }
 function restablecer() {
     soloFavoritos = false;
@@ -254,10 +278,12 @@ document.querySelector("form")!.onsubmit = e => {
     e.preventDefault();
     borrador.name = campo("name").value.trim();
     borrador.description = campo("desc").value.trim();
-    if (!borrador.name || !borrador.description) {
-        elemento("error").textContent = "Completa el nombre y la descripci\u00F3n.";
-        return;
-    }
+    elemento("error").textContent = "";
+    const errores: Record<string, string> = {};
+    if (!borrador.name) errores.name = "Escribe el nombre del dispositivo.";
+    if (!borrador.description) errores.description = "Escribe una descripción.";
+    mostrarErrores(errores);
+    if (Object.keys(errores).length) return;
     borrador.room_id = Number(campo("room").value) || null;
     const { id, ...datos } = borrador;
     if (id)

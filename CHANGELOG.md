@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+* Se muestran los errores de validación junto al campo correspondiente al registrar o editar dispositivos y se enfoca el primer campo inválido.
+
 * Se incorpora el tablero adaptable de Savia con filtros por ambiente, búsqueda y favoritos locales.
 * Se incorporan las tarjetas de interruptor y regulación según los límites, pasos y unidades de cada tipo de dispositivo.
 * Se incorporan el alta, la edición y la eliminación con confirmación desde el tablero.
