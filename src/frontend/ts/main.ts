@@ -60,75 +60,67 @@ class Main implements EventListenerObject,ResponseListener{
      
     }
 
-    handlerResponse(status: number, resutl: string): void {
-        
-        if (status == 200) {
-                    
-                    let ul: HTMLElement | null = document.getElementById('dFormulario');
-                    if (ul === null) {
-                        return;
-                    }
-                    //console.log(consulta.responseText);
-                    ul.textContent = '';
-                    let devices:Array<Device> = JSON.parse(resutl);
-                    
-                    for (let s of devices) {
-                        let item: string = '';
-                        
-                        item += `<li class="collection-item avatar">`
-                            
-                        if (s.type === TIPO_LUZ) {
-                            item += `<img src="./static/images/lightbulb.png" alt="" class="circle">`;
-                        } else {
-                            item += `<img src="./static/images/window.png" alt="" class="circle">`;
-                        }
-                        item += `
-                            <span class="titulo">${s.name}</span>
-                                 <p>${s.description}
-                                 </p>
-                        
-                           <a href="#!" class="secondary-content">`;
-                           
-                        if (s.state == true) {
-                            item+= `<div class="switch">
-                                        <label>
-                                        Off
-                                        <input id="cb_${s.id}" miAttr="${s.id}" type="checkbox" checked>
-                                        <span class="lever"></span>
-                                        On
-                                        </label>
-                                    </div>`
-                        } else {
-                             item+= `<div class="switch">
-                                        <label>
-                                        Off
-                                        <input id="cb_${s.id}" miAttr="${s.id}"  type="checkbox">
-                                        <span class="lever"></span>
-                                        On
-                                        </label>
-                                    </div>`
-                        }
-                                  
-                           
-                         item+=  ` </a>
-                        </li>`;
+        handlerResponse(status: number, resultado: string): void {
 
-                        
-                        ul.innerHTML += item;
-      
-                    
-  
-                    }
-                    
-                    for (let s of devices) {
-                        let cbSwitch: HTMLInputElement = <HTMLInputElement>document.getElementById('cb_' + s.id);
-                            cbSwitch.addEventListener("click", this);
-                    }
-                } else {
-                    console.log("Algo salio mal " + status);
-                }                
-                
+        const lista: HTMLElement | null = document.getElementById('dFormulario');
+
+        if (!lista) {
+            return;
+        }
+
+        if (status !== 200) {
+
+            let mensaje: string = 'No se pudieron consultar los dispositivos.';
+
+            try {
+                const error: { mensaje?: string } = JSON.parse(resultado);
+
+                if (typeof error.mensaje === 'string') {
+                    mensaje = error.mensaje;
+                }
+
+            } catch {
+                // Una falla de red puede dejar la respuesta vacía.
             }
+
+            lista.textContent = mensaje;
+            return;
+        }
+
+        const dispositivos: Device[] = JSON.parse(resultado);
+
+        lista.textContent = '';
+
+        if (dispositivos.length === 0) {
+            lista.textContent = 'No hay dispositivos registrados.';
+            return;
+        }
+
+        for (const dispositivo of dispositivos) {
+
+            const item: HTMLLIElement = document.createElement('li');
+            item.className = 'collection-item avatar';
+
+            const icono: HTMLElement = document.createElement('i');
+            icono.className = 'material-icons circle teal';
+
+            icono.textContent = dispositivo.type === TIPO_LUZ ? 'lightbulb_outline' :
+                dispositivo.type === TIPO_PERSIANA ? 'view_day' : 'devices';
+
+            const nombre: HTMLSpanElement = document.createElement('span');
+            nombre.className = 'titulo';
+            nombre.textContent = dispositivo.name;
+
+            const descripcion: HTMLParagraphElement = document.createElement('p');
+            descripcion.textContent = dispositivo.description;
+
+            const estado: HTMLSpanElement = document.createElement('span');
+            estado.textContent = 'Estado: ' + dispositivo.state;
+
+            item.append(icono, nombre, descripcion, estado);
+            lista.appendChild(item);
+        }
+    }
     
     
     private cambiarEstado(disp:Device): void{

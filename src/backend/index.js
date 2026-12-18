@@ -6,6 +6,9 @@ const express = require('express');
 const app = express();
 const connection = require('./mysql-connector');
 
+const { validarDispositivo, estadoValido } = require('./validaciones');
+const { buscarTipo, buscarAmbiente } = require('./consultas');
+
 // Interpretar el contenido JSON de las solicitudes.
 app.use(express.json());
 
@@ -78,6 +81,133 @@ app.get('/devices/:id', function(req, res) {
         }
 
         return res.status(200).send(respuesta[0]);
+    });
+});
+
+
+// Registrar un dispositivo y devolver los datos almacenados.
+app.post('/devices', function(req, res) {
+
+    const datos = req.body;
+    const campos = validarDispositivo(datos, false);
+
+    if (Object.keys(campos).length > 0) {
+        return res.status(400).send({
+            mensaje: 'Revise los datos ingresados.',
+            campos
+        });
+    }
+
+    const ambienteId = datos.room_id ?? null;
+
+    function errorCampo(campo, mensaje) {
+        return res.status(400).send({
+            mensaje,
+            campos: { [campo]: mensaje }
+        });
+    }
+
+    function errorBase(error) {
+
+        console.error('Error al registrar el dispositivo:', error.code);
+
+        const temporal = [
+            'ECONNREFUSED',
+            'ETIMEDOUT',
+            'ENOTFOUND',
+            'PROTOCOL_CONNECTION_LOST',
+            'ECONNRESET',
+            'EAI_AGAIN'
+        ].includes(error.code);
+
+        return res.status(temporal ? 503 : 500).send({
+            mensaje: 'No se pudo confirmar el registro. Consulte el listado antes de reintentar.'
+        });
+    }
+
+    function guardar() {
+
+        const sql = `
+            INSERT INTO Devices (name, description, state, type, room_id)
+            VALUES (?, ?, ?, ?, ?)
+        `;
+
+        const valores = [
+            datos.name.trim(),
+            datos.description.trim(),
+            datos.state,
+            datos.type,
+            ambienteId
+        ];
+
+        connection.query(sql, valores, function(error, resultado) {
+
+            if (error) {
+
+                if (error.code === 'ER_NO_REFERENCED_ROW_2') {
+                    return res.status(409).send({
+                        mensaje: 'El tipo o el ambiente ya no existe.'
+                    });
+                }
+
+                return errorBase(error);
+            }
+
+            // Recuperar el registro generado por MySQL.
+            const id = resultado.insertId;
+
+            const consulta = `
+                SELECT id, name, description, state, type, room_id, version
+                FROM Devices
+                WHERE id = ?
+            `;
+
+            connection.query(consulta, [id], function(error, filas) {
+
+                if (error || !filas.length) {
+                    return res.status(500).send({
+                        id,
+                        mensaje: 'Se registró el dispositivo, pero no se pudo recuperar. Consulte el listado.'
+                    });
+                }
+
+                return res.status(201).location('/devices/' + id).send(filas[0]);
+            });
+        });
+    }
+
+    // Comprobar el tipo y su escala antes de registrar el dispositivo.
+    buscarTipo(datos.type, function(error, tipo) {
+
+        if (error) {
+            return errorBase(error);
+        }
+
+        if (!tipo) {
+            return errorCampo('type', 'El tipo seleccionado no existe.');
+        }
+
+        if (!estadoValido(datos.state, tipo)) {
+            return errorCampo('state', 'El estado no corresponde a la escala del dispositivo.');
+        }
+
+        // El dispositivo puede registrarse sin un ambiente asignado.
+        if (ambienteId === null) {
+            return guardar();
+        }
+
+        buscarAmbiente(ambienteId, function(error, ambiente) {
+
+            if (error) {
+                return errorBase(error);
+            }
+
+            if (!ambiente) {
+                return errorCampo('room_id', 'El ambiente seleccionado no existe.');
+            }
+
+            guardar();
+        });
     });
 });
 

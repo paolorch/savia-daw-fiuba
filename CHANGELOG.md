@@ -30,6 +30,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se incorpora el módulo `validaciones.js` para comprobar los campos de alta y edición de dispositivos y devolver los errores por campo.
 * Se valida el estado según el control, el rango y el paso definidos en `DeviceTypes`, con la precisión de cuatro decimales de `Devices.state`.
 * Se comprueba que la versión recibida para editar un dispositivo sea un entero positivo.
+* Se incorpora `POST /devices` para registrar dispositivos con ambiente opcional. Se devuelve el código 201, la ubicación del recurso en `Location` y el registro recuperado de MySQL.
+* Se incorpora `consultas.js` para verificar el tipo y el ambiente antes del alta. Se valida el estado según la escala del tipo seleccionado.
+* Se identifican los campos inválidos mediante una respuesta HTTP 400.
 
 ### Changed
 
@@ -48,6 +51,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se actualiza el tipado de los parámetros y del retorno del método `ejecutarRequest` de la clase `FrameWork`.
 * Se reemplazan las direcciones HTTP locales del frontend por rutas relativas para permitir el acceso desde distintos equipos.
 * Se actualiza la declaración de los componentes de Materialize utilizados en TypeScript.
+* Se presenta el estado numérico en el listado de consulta y se informa cuando no existen dispositivos o falla la consulta.
 
 ### Fixed
 
@@ -70,6 +74,7 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se reemplaza el uso de la cuenta administrativa `root` en el backend por una cuenta independiente destinada a la aplicación.
 * Se eliminan las credenciales de acceso a MySQL escritas directamente en el código del conector.
 * Se valida el identificador del dispositivo y se proporciona su valor por separado mediante el marcador `?` del controlador MySQL.
+* Se utiliza `textContent` para mostrar los nombres y las descripciones como texto. El alta utiliza una consulta parametrizada.
 
 ## 2.2.0
 
