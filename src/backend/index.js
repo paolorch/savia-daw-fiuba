@@ -4,6 +4,7 @@ const PORT = 3000;
 
 const express = require('express');
 const app = express();
+const actividad = require('./actividad');
 const connection = require('./mysql-connector');
 
 const { validarDispositivo, estadoValido, versionValida } = require('./validaciones');
@@ -35,6 +36,37 @@ function errorTemporal(error) {
         'ECONNRESET', 'EAI_AGAIN', 'EHOSTUNREACH', 'ENETUNREACH', 'EPIPE'
     ].includes(error.code);
 }
+
+// Consultar los movimientos más recientes y continuar desde el último ID leído.
+app.get('/activity', async function(req, res) {
+    const antes = req.query.before === undefined ? 4294967296 : Number(req.query.before);
+    if (!Number.isSafeInteger(antes) || antes < 1 || antes > 4294967296) {
+        return res.status(400).json({ mensaje: 'El límite de actividad no es válido.' });
+    }
+    try {
+        res.json(await actividad.listar(antes));
+    } catch (error) {
+        console.error('Error al consultar actividad:', error.code);
+        res.status(errorTemporal(error) ? 503 : 500).json({ mensaje: 'No se pudo consultar la actividad.' });
+    }
+});
+
+// Registrar únicamente las dos acciones de favoritos admitidas por Savia.
+app.post('/devices/:id/favorite', async function(req, res) {
+    const id = Number(req.params.id);
+    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id < 1 ||
+        !req.body || typeof req.body.favorite !== 'boolean') {
+        return res.status(400).json({ mensaje: 'Se requiere un ID positivo y un favorito booleano.' });
+    }
+    try {
+        const existe = await actividad.favorito(id, req.body.favorite);
+        if (!existe) return res.status(404).json({ mensaje: 'El dispositivo ya no existe.' });
+        res.status(201).json({ id, favorite: req.body.favorite });
+    } catch (error) {
+        console.error('Error al registrar favorito:', error.code);
+        res.status(errorTemporal(error) ? 503 : 500).json({ mensaje: 'No se pudo registrar el favorito.' });
+    }
+});
 
 // Consultar los dispositivos registrados en la vivienda.
 app.get('/devices', function(req, res) {
@@ -152,7 +184,7 @@ app.post('/devices', function(req, res) {
             ambienteId
         ];
 
-        connection.query(sql, valores, function(error, resultado) {
+        actividad.guardar('Alta', null, sql, valores, function(error, resultado) {
 
             if (error) {
 
@@ -318,7 +350,7 @@ app.patch('/devices/:id/state', function(req, res) {
                 WHERE id = ? AND version = ?
             `;
 
-            connection.query(sql, [state, id, version], function(error, resultado) {
+            actividad.guardar('Estado', id, sql, [state, id, version], function(error, resultado) {
 
                 if (error) {
                     return fallo(error);
@@ -424,7 +456,7 @@ app.put('/devices/:id', function(req, res) {
             datos.version
         ];
 
-        connection.query(sql, valores, function(error, resultado) {
+        actividad.guardar('Edición', id, sql, valores, function(error, resultado) {
 
             if (error) {
 
@@ -520,7 +552,7 @@ app.delete('/devices/:id', function(req, res) {
 
     const sql = 'DELETE FROM Devices WHERE id = ? AND version = ?';
 
-    connection.query(sql, [id, Number(valor)], function(error, resultado) {
+    actividad.guardar('Eliminación', id, sql, [id, Number(valor)], function(error, resultado) {
 
         if (error) {
             return fallo(error);

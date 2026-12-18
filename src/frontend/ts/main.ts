@@ -13,19 +13,23 @@ declare const M: {
 
 // Mostrar el valor que confirma la API en la escala del dispositivo.
 function mensajeEstado(equipo: Device): string {
+    return equipo.name + " · " + valorEstado(equipo);
+}
+
+function valorEstado(equipo: Device): string {
     const tipo = tipos.find(t => t.id === equipo.type);
-    if (!tipo) return equipo.name + " · Estado actualizado";
+    if (!tipo) return String(equipo.state);
     if (tipo.control === "switch") {
         const luz = tipo.icon === "light";
         const estado = equipo.state === 1
             ? (luz ? "Encendida" : "Encendido")
             : (luz ? "Apagada" : "Apagado");
-        return equipo.name + " · " + estado;
+        return estado;
     }
     const amplitud = tipo.max_value - tipo.min_value;
     const pasos = Math.round(equipo.state * amplitud / tipo.step_value);
     const valor = tipo.min_value + pasos * tipo.step_value;
-    return equipo.name + " · " + valor + (tipo.unit ? " " + tipo.unit : " de " + tipo.max_value);
+    return valor + (tipo.unit ? " " + tipo.unit : " de " + tipo.max_value);
 }
 
 function confirmarCambio(metodo: string, equipo: Device): void {
@@ -194,6 +198,41 @@ function normalizar(texto: string): string {
     return texto.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+// Confirmar el registro antes de modificar el corazón en el navegador.
+const cambiosFavoritos = new Set<number>();
+async function cambiarFavorito(id: number) {
+    if (ocupado || cambiosFavoritos.has(id)) return;
+    cambiosFavoritos.add(id);
+    const marcado = !favoritos.has(id);
+    elemento("note").textContent = "";
+    try {
+        await solicitar("POST", "/devices/" + id + "/favorite", { favorite: marcado });
+        if (marcado) favoritos.add(id);
+        else favoritos.delete(id);
+        try {
+            localStorage.setItem("savia.favoritos", JSON.stringify(Array.from(favoritos)));
+        } catch {
+            elemento("note").textContent = "Favoritos disponibles solo en esta pestaña.";
+        }
+    } catch (error) {
+        elemento("note").textContent = error.message;
+    } finally {
+        cambiosFavoritos.delete(id);
+        dibujar();
+    }
+}
+
+// Mantener la selección al alternar entre pestañas del mismo navegador.
+window.addEventListener("storage", evento => {
+    if (evento.key !== "savia.favoritos") return;
+    try {
+        favoritos = new Set<number>(JSON.parse(evento.newValue || "[]"));
+        dibujar();
+    } catch {
+        elemento("note").textContent = "No se pudieron sincronizar los favoritos.";
+    }
+});
+
 function dibujar(confirmado?: number) {
     if (!disponible) return;
     const busqueda = normalizar(campo("search").value);
@@ -237,19 +276,8 @@ function dibujar(confirmado?: number) {
         const favorito = crear(fila, "button", favoritos.has(d.id!) ? "\u2665" : "\u2661");
         favorito.setAttribute("aria-label", "Favorito " + d.name);
         favorito.setAttribute("aria-pressed", String(favoritos.has(d.id!)));
-        favorito.onclick = () => {
-            if (favoritos.has(d.id!))
-                favoritos.delete(d.id!);
-            else
-                favoritos.add(d.id!);
-            try {
-                localStorage.setItem("savia.favoritos", JSON.stringify(Array.from(favoritos)));
-            }
-            catch {
-                elemento("note").textContent = "Favoritos disponibles solo en esta pesta\u00F1a.";
-            }
-            dibujar();
-        };
+        favorito.disabled = cambiosFavoritos.has(d.id!);
+        favorito.onclick = () => cambiarFavorito(d.id!);
         const editar = crear(fila, "button");
         crear(editar, "img").src = "static/savia/img/iconos/edit.svg";
         editar.setAttribute("aria-label", "Editar " + d.name);
@@ -379,3 +407,90 @@ campo("filterType").onchange = () => dibujar();
 elemento("clear").onclick = () => { restablecer(); dibujar(); };
 elemento("retry").onclick = cargar;
 cargar();
+
+// El historial se consulta solo al abrirlo o pedir registros anteriores.
+interface Movimiento {
+    id: number;
+    accion: string;
+    fecha: number;
+    dispositivo: number;
+    anterior: Device | null;
+    actual: Device | null;
+}
+
+const historial = elemento("history") as HTMLDialogElement;
+const anteriores = elemento("older");
+let limite = 0;
+let consultaActual = 0;
+
+function detalleMovimiento(m: Movimiento): string {
+    if (m.accion === "Favorito agregado" || m.accion === "Favorito quitado")
+        return "Preferencia del navegador";
+    const a = m.anterior;
+    const b = m.actual;
+    const tipo = (d: Device) => tipos.find(t => t.id === d.type)?.name || "Tipo " + d.type;
+    const sala = (d: Device) => d.room_id === null ? "Sin ambiente" :
+        ambientes.find(r => r.id === d.room_id)?.name || "Ambiente " + d.room_id;
+    if (!a || !b) {
+        const d = (b || a)!;
+        return [tipo(d), sala(d), valorEstado(d), d.description].join(" · ");
+    }
+    const cambios: string[] = [];
+    if (a.name !== b.name) cambios.push("Nombre: " + a.name + " → " + b.name);
+    if (a.description !== b.description) cambios.push("Descripción: " + a.description + " → " + b.description);
+    if (a.room_id !== b.room_id) cambios.push("Ambiente: " + sala(a) + " → " + sala(b));
+    if (a.type !== b.type) cambios.push("Tipo: " + tipo(a) + " → " + tipo(b));
+    if (a.state !== b.state || a.type !== b.type) cambios.push(valorEstado(a) + " → " + valorEstado(b));
+    return cambios.join("\n") || "Guardado sin cambios de valores";
+}
+
+function mostrarMovimiento(m: Movimiento): void {
+    const fila = document.createElement("div");
+    const fecha = document.createElement("time");
+    const titulo = document.createElement("b");
+    const detalle = document.createElement("p");
+    const instante = new Date(m.fecha);
+    // Un instante UTC compartido, mostrado en la zona de quien consulta.
+    fecha.dateTime = instante.toISOString();
+    fecha.title = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    fecha.textContent = instante.toLocaleString("es", {
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit",
+        hour12: false, timeZoneName: "short"
+    });
+    titulo.textContent = m.accion + " · " + (m.actual || m.anterior)!.name;
+    detalle.textContent = detalleMovimiento(m);
+    fila.append(fecha, titulo, detalle);
+    elemento("events").appendChild(fila);
+    limite = m.id;
+}
+
+async function consultarActividad() {
+    const turno = ++consultaActual;
+    const aviso = elemento("historyStatus");
+    anteriores.hidden = true;
+    aviso.textContent = "Consultando actividad…";
+    try {
+        const pagina = await solicitar("GET", "/activity" + (limite ? "?before=" + limite : ""));
+        if (turno !== consultaActual) return;
+        pagina.registros.forEach(mostrarMovimiento);
+        aviso.textContent = limite ? "" : "Todavía no hay movimientos. Los cambios aparecerán aquí.";
+        anteriores.textContent = "Ver anteriores";
+        anteriores.hidden = !pagina.hayMas;
+    } catch (error) {
+        if (turno !== consultaActual) return;
+        aviso.textContent = "No se pudo cargar la actividad.";
+        anteriores.textContent = "Reintentar";
+        anteriores.hidden = false;
+    }
+}
+
+elemento("activity").onclick = () => {
+    limite = 0;
+    elemento("events").textContent = "";
+    historial.showModal();
+    historial.scrollTop = 0;
+    consultarActividad();
+};
+anteriores.onclick = consultarActividad;
+elemento("closeHistory").onclick = () => historial.close();

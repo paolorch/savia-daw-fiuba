@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+* Se muestra la fecha y hora local de cada movimiento y se registran los cambios de favoritos sin alterar la versión del dispositivo.
+* Se incorpora el historial de actividad de la vivienda con consulta paginada y vista adaptable a celulares.
+* Se registran altas, ediciones, estados y eliminaciones en MySQL dentro de la misma transacción del dispositivo.
 * Se incorpora el filtro por tipo, el contador de resultados y la opción de limpiar los filtros.
 * Se muestra el progreso de carga y se distinguen una vivienda sin dispositivos, una búsqueda sin coincidencias y un fallo de conexión.
 

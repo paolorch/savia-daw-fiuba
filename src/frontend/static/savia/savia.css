@@ -278,3 +278,28 @@ dialog #remove { margin-right: auto; }
 #draft { padding: 14px; background: #fff6df; border-radius: 14px; margin-bottom: 14px; }
 #draft p { margin: 0 0 8px; }
 #resume { background: #286452; color: white; }
+
+/* Actividad de la vivienda */
+#activity { display:flex; align-items:center; gap:7px; min-height:44px; background:#dce9df }
+#activity:hover, #older:hover { background:#cbded2 }
+#activity strong { font-weight:bold }
+#history { width:min(540px,94vw); padding:0 22px 18px; max-height:85vh; max-height:85dvh }
+.historyHead { display:flex; align-items:center; position:sticky; top:0; background:white; padding:12px 0; border-bottom:1px solid #dae5dc }
+#closeHistory { width:44px; height:44px; font-size:26px; line-height:1 }
+#events > div { border-left:2px solid #dce9df; margin-left:6px; padding:18px 0 0 20px; overflow-wrap:anywhere }
+#events time { display:block; color:#51685f; font-size:13px; margin-bottom:4px }
+#events time::before { content:""; display:inline-block; width:10px; height:10px; border-radius:50%; background:#286452; margin:0 16px 0 -26px }
+#events b { font-weight:bold }
+#events p { margin:4px 0 0; font-size:15px; line-height:1.45; white-space:pre-line }
+#historyStatus:empty, #older[hidden] { display:none }
+#older { width:100%; background:#eaf2eb; margin-top:18px; min-height:44px }
+@media(max-width:700px) {
+    #activity strong { display:none }
+    #activity { justify-content:center; width:42px; margin-left:4px }
+    #history { padding:0 16px 16px }
+    header button { padding:6px }
+}
+@media(max-width:350px) {
+    header span { font-size:21px }
+    header button { padding:4px; font-size:12px }
+}

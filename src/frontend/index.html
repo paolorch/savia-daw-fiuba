@@ -17,6 +17,12 @@
             </button> /
             <button id="fav">Favoritos
             </button>
+            <button id="activity" aria-haspopup="dialog" aria-label="Actividad" title="Actividad">
+                <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 5v5h5M3 10a9 9 0 1 1 1 7M12 7v5l3 2"/>
+                </svg>
+                <strong>Actividad</strong>
+            </button>
         </header>
         <main>
             <section>
@@ -92,6 +98,15 @@
                     </button>
                 </div>
             </form>
+        </dialog>
+        <dialog id="history" aria-labelledby="historyTitle">
+            <div class="historyHead">
+                <h2 id="historyTitle">Actividad</h2>
+                <button id="closeHistory" aria-label="Cerrar actividad">×</button>
+            </div>
+            <div id="events"></div>
+            <p id="historyStatus" role="status"></p>
+            <button id="older" hidden>Ver anteriores</button>
         </dialog>
         <script src="static/js/materialize.min.js">
         </script>
