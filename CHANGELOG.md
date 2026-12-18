@@ -39,6 +39,12 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 * Se modifica el conector de MySQL para obtener los parámetros de conexión mediante las variables de entorno proporcionadas por Docker Compose.
 * Se actualiza el endpoint `GET /devices` para incluir el identificador del ambiente y la versión de cada dispositivo, ordenando los resultados por identificador.
 * Se actualiza el manejo de errores de las consultas a MySQL mediante códigos de respuesta HTTP y mensajes descriptivos.
+* Se actualiza el tipado de los parámetros y del retorno del método `ejecutarRequest` de la clase `FrameWork`.
+
+### Fixed
+
+* Se corrige el envío de datos en formato JSON mediante `XMLHttpRequest`, permitiendo utilizar solicitudes `PUT` y `PATCH` además de `POST`.
+* Se establece el encabezado `Content-Type` correspondiente cuando la solicitud incluye datos en formato JSON.
 
 ### Removed
 
