@@ -7,7 +7,7 @@ const app = express();
 const actividad = require('./actividad');
 const connection = require('./mysql-connector');
 
-const { validarDispositivo, estadoValido, versionValida } = require('./validaciones');
+const { idValido, validarDispositivo, estadoValido, versionValida } = require('./validaciones');
 const { buscarTipo, buscarAmbiente } = require('./consultas');
 
 // Interpretar el contenido JSON de las solicitudes.
@@ -54,7 +54,7 @@ app.get('/activity', async function(req, res) {
 // Registrar únicamente las dos acciones de favoritos admitidas por Savia.
 app.post('/devices/:id/favorite', async function(req, res) {
     const id = Number(req.params.id);
-    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id < 1 ||
+    if (!idValido(req.params.id) ||
         !req.body || typeof req.body.favorite !== 'boolean') {
         return res.status(400).json({ mensaje: 'Se requiere un ID positivo y un favorito booleano.' });
     }
@@ -103,7 +103,7 @@ app.get('/devices/:id', function(req, res) {
 
     const id = Number(req.params.id);
 
-    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+    if (!idValido(req.params.id)) {
         return res.status(400).send({
             mensaje: 'El campo id debe ser un número entero positivo.'
         });
@@ -268,7 +268,7 @@ app.patch('/devices/:id/state', function(req, res) {
         });
     }
 
-    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+    if (!idValido(req.params.id)) {
         return invalido('id', 'El id debe ser un entero positivo.');
     }
 
@@ -375,7 +375,7 @@ app.put('/devices/:id', function(req, res) {
     const id = Number(req.params.id);
     const datos = req.body;
 
-    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+    if (!idValido(req.params.id)) {
         return res.status(400).send({
             mensaje: 'El campo id debe ser un número entero positivo.'
         });
@@ -525,7 +525,7 @@ app.delete('/devices/:id', function(req, res) {
     const id = Number(req.params.id);
     const valor = req.query.version;
 
-    if (!/^[0-9]+$/.test(req.params.id) || !Number.isSafeInteger(id) || id <= 0) {
+    if (!idValido(req.params.id)) {
         return res.status(400).send({
             mensaje: 'El campo id debe ser un entero positivo.'
         });
@@ -663,6 +663,11 @@ app.get('/health', function(req, res) {
             mensaje: 'Servicio disponible.'
         });
     });
+});
+
+// Responder después de comprobar los archivos estáticos y las rutas de la API.
+app.use(function(req, res) {
+    res.status(404).json({ mensaje: 'La ruta solicitada no existe.' });
 });
 
 // El compilador y Express arrancan por separado. Esperar los módulos del

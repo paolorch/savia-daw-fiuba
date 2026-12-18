@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Added
 
+* Se incluye DeviceActivity en el esquema inicial de MySQL y se mantiene la creación automática para bases existentes.
+* Se responde con un mensaje JSON y estado 404 cuando la ruta solicitada no existe.
+
+* Se separan los ejercicios de clase del código que compila el tablero.
+* Se unifica la validación del identificador en las rutas de dispositivos y se aclara el manejo de Escape en el formulario.
 * Se muestra un aviso de inicio con los datos del trabajo final, los enlaces locales y las instrucciones de cierre una vez disponibles los archivos del tablero y la consulta de salud.
 * Se muestra la fecha y hora local de cada movimiento y se registran los cambios de favoritos sin alterar la versión del dispositivo.
 * Se incorpora el historial de actividad de la vivienda con consulta paginada y vista adaptable a celulares.

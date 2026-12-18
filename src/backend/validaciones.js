@@ -1,3 +1,9 @@
+// Validar el texto de la ruta antes de aceptar su valor numérico.
+function idValido(texto) {
+    const id = Number(texto);
+    return /^[0-9]+$/.test(texto) && Number.isSafeInteger(id) && id > 0;
+}
+
 // Comprobar que el estado corresponda a la escala del dispositivo.
 function estadoValido(estado, tipo) {
 
@@ -69,6 +75,7 @@ function validarDispositivo(datos, esEdicion) {
 }
 
 module.exports = {
+    idValido,
     estadoValido,
     versionValida,
     validarDispositivo

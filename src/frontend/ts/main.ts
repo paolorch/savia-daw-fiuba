@@ -395,8 +395,11 @@ elemento("discard").onclick = () => {
 };
 elemento("add").onclick = () => abrir({ ...new Device(), room_id: ambiente });
 elemento("cancel").onclick = () => modal.close();
-modal.addEventListener("cancel", e => { if (ocupado)
-    e.preventDefault(); });
+modal.addEventListener("cancel", e => {
+    if (ocupado) {
+        e.preventDefault();
+    }
+});
 elemento("remove").onclick = () => {
     if (confirm("\u00BFEliminar " + borrador.name + " de la vivienda?"))
         guardar("DELETE", "/devices/" + borrador.id + "?version=" + borrador.version);

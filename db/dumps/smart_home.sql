@@ -64,6 +64,16 @@ CREATE TABLE Devices (
         ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
+-- El historial conserva los datos de los equipos eliminados.
+CREATE TABLE IF NOT EXISTS DeviceActivity (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+    fecha DATETIME NOT NULL,
+    accion VARCHAR(24) NOT NULL,
+    dispositivo INT NOT NULL,
+    anterior TEXT,
+    actual TEXT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
 INSERT INTO DeviceTypes
     (id, name, control, min_value, max_value, step_value, unit, icon)
 VALUES
