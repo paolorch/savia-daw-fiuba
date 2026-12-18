@@ -153,6 +153,7 @@ function dibujar(confirmado?: number) {
         boton.onclick = () => { ambiente = r.id; dibujar(); };
     }
     const panel = elemento("cards");
+    panel.className = "row";
     panel.textContent = "";
     for (const d of equipos) {
         const sala = ambientes.find(r => r.id === d.room_id)?.name || "Sin ambiente";
@@ -163,7 +164,9 @@ function dibujar(confirmado?: number) {
         const tipo = tipos.find(t => t.id === d.type);
         if (!tipo)
             continue;
-        const tarjeta = crear(panel, "article");
+        const columna = crear(panel, "div");
+        columna.className = "col s12 m6 l4 xl3";
+        const tarjeta = crear(columna, "article");
         if (confirmado === d.id) {
             tarjeta.classList.add("confirmada");
         }

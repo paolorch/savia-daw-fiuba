@@ -48,6 +48,8 @@ The format is based on [Keep a Changelog](http://keepachangelog.com/) and this p
 
 ### Changed
 
+* Se organiza el tablero con la grilla de Materialize de una, dos, tres y cuatro columnas según el ancho de pantalla.
+
 * Se organiza el cliente en módulos ES6 y se conserva el envío de solicitudes mediante FrameWork y ResponseListener.
 * Se representa el estado mediante un número normalizado y se envía la versión en las modificaciones y bajas.
 * Se reemplaza el listado inicial por tarjetas que consultan dispositivos, tipos y ambientes y actualizan la vista ante conflictos.
